@@ -1,0 +1,46 @@
+---
+- name: Check what happened to the accounts
+  hosts: servers
+  become: true
+  tasks:
+    - name: Read the account expiry dates
+      ansible.builtin.getent:
+        database: shadow
+
+    - name: Look for the home directories
+      ansible.builtin.stat:
+        path: "/home/{{ item }}"
+      loop: [bob, dave]
+      register: homes
+
+    - name: Check the accounts
+      ansible.builtin.assert:
+        that:
+          # Position 6 is the expiry date, in days since 1970.
+          - ansible_facts.getent_shadow.bob[6] == '1'
+          - ansible_facts.getent_shadow.dave[6] == '1'
+          # Not admins, or protected: the role must not have touched them.
+          - ansible_facts.getent_shadow.frank[6] == ''
+          - ansible_facts.getent_shadow.grace[6] == ''
+          - ansible_facts.getent_shadow.svcbackup[6] == ''
+          - ansible_facts.getent_shadow.breakglass[6] == ''
+          - homes.results | rejectattr('stat.exists') | length == 0
+
+    - name: Put a key back on a removed account
+      ansible.posix.authorized_key:
+        user: dave
+        key: "{{ lookup('ansible.builtin.file', '/home/runner/.ssh/dave.pub') }}"
+
+- name: Check that the lock works on its own
+  hosts: servers
+  gather_facts: false
+  tasks:
+    - name: Try to log in with the key that was put back
+      ansible.builtin.command: >-
+        ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+        -i /home/runner/.ssh/dave dave@{{ inventory_hostname }} true
+      delegate_to: localhost
+      changed_when: false
+      register: dave_login
+      # 255 is ssh's own exit code, used when the connection is refused.
+      failed_when: dave_login.rc != 255

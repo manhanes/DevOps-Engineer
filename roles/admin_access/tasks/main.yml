@@ -8,3 +8,6 @@
 
 - name: Give access to the active admins
   ansible.builtin.import_tasks: grant.yml
+
+- name: Remove access from everyone else
+  ansible.builtin.import_tasks: revoke.yml

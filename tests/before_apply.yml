@@ -1,0 +1,14 @@
+---
+- name: Give the existing accounts working keys
+  hosts: servers
+  become: true
+  tasks:
+    - name: Install the keys
+      ansible.posix.authorized_key:
+        user: "{{ item.user }}"
+        key: "{{ lookup('ansible.builtin.file', '/home/runner/.ssh/' ~ item.key ~ '.pub') }}"
+      loop:
+        - {user: bob, key: bob}
+        - {user: dave, key: dave}
+        - {user: breakglass, key: breakglass}
+        - {user: erin, key: old}

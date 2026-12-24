@@ -30,7 +30,7 @@ for name in controller "${targets[@]}"; do
 done
 
 # The keys are created for this run only, so no private key is ever committed.
-for key in id_ed25519 alice erin old; do
+for key in id_ed25519 alice bob breakglass dave erin old; do
   docker exec "$run-controller" ssh-keygen -q -t ed25519 -N '' -f "/home/runner/.ssh/$key"
 done
 for name in "${targets[@]}"; do
@@ -44,9 +44,12 @@ play() {
     ansible-playbook -i tests/inventory.ini "$@"
 }
 
-for test in smoke validate discover before_grant; do
+for test in smoke validate discover before_apply; do
   play "tests/$test.yml"
 done
+
+echo "=== Before: the old admins can log in"
+play tests/verify.yml -e '{"logins": ["bob:bob", "dave:dave", "breakglass:breakglass", "erin:old"]}'
 
 echo "=== Check mode on servers without the new admin"
 play playbook.yml -e @tests/admins.yml --check
@@ -54,7 +57,8 @@ play tests/after_check.yml
 
 echo "=== First run"
 play playbook.yml -e @tests/admins.yml
-play tests/verify_grant.yml
+play tests/verify.yml -e '{"admins": ["alice:alice", "erin:erin"], "logins": ["breakglass:breakglass"],
+  "refused": ["bob:bob", "dave:dave", "erin:old"]}'
 
 echo "=== Second run: nothing may change"
 second="$(mktemp)"
@@ -63,4 +67,18 @@ if grep -qE 'changed=[1-9]' "$second"; then
   echo "FAILED: the second run changed something"
   exit 1
 fi
+play tests/after_apply.yml
+
+echo "=== alice leaves the list and bob comes back"
+play playbook.yml -e @tests/admins_changed.yml
+play tests/verify.yml -e '{"admins": ["bob:bob", "erin:erin"], "logins": ["breakglass:breakglass"],
+  "refused": ["alice:alice", "dave:dave"]}'
+
+echo "=== Empty list: the playbook must refuse and keep the access as it was"
+if play playbook.yml -e '{"admin_access_admins": []}'; then
+  echo "FAILED: an empty list was accepted"
+  exit 1
+fi
+play tests/verify.yml -e '{"admins": ["bob:bob", "erin:erin"]}'
+
 echo "ALL TESTS PASSED"

@@ -1,0 +1,30 @@
+---
+# "Remove" means: lock the account and keep the home directory.
+# It is easy to undo, and the files stay available for a handover or an audit.
+# Deleting the user would free the UID, and a future user could get it and
+# become the owner of any files left behind.
+
+- name: Lock the accounts
+  ansible.builtin.user:
+    name: "{{ item }}"
+    password_lock: true
+    # A locked password does not stop SSH keys. An expired account does, and it
+    # also stops sudo, no matter how the person got admin rights.
+    # 86400 is 1970-01-02. Day 0 is avoided because shadow(5) calls it ambiguous.
+    expires: 86400
+  loop: "{{ admin_access_to_remove }}"
+
+- name: Remove their SSH keys
+  ansible.builtin.file:
+    # In each getent entry, position 4 is the home directory.
+    path: "{{ ansible_facts.getent_passwd[item][4] }}/.ssh/authorized_keys"
+    state: absent
+  loop: "{{ admin_access_to_remove }}"
+
+- name: Remove the sudo rights given by this role
+  # Last on purpose: if the play stops halfway, the person still shows up as
+  # an admin in the discovery, and the next run finishes the job.
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/admin-access-{{ item }}"
+    state: absent
+  loop: "{{ admin_access_to_remove }}"

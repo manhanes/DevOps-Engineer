@@ -1,9 +1,0 @@
----
-- name: Leave an old key on an existing account
-  hosts: servers
-  become: true
-  tasks:
-    - name: Install the old key
-      ansible.posix.authorized_key:
-        user: erin
-        key: "{{ lookup('ansible.builtin.file', '/home/runner/.ssh/old.pub') }}"

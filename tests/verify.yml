@@ -1,0 +1,31 @@
+---
+# Uses real SSH logins, because the files being right does not prove access.
+# Each entry is "user:key". Expects the variables admins, logins and refused.
+- name: Check who can log in
+  hosts: servers
+  gather_facts: false
+  vars:
+    options: -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+    ssh: "ssh {{ options }} -i /home/runner/.ssh/{{ item.split(':')[1] }} {{ item.split(':')[0] }}@{{ inventory_hostname }}"
+  tasks:
+    - name: Active admins log in and become root
+      ansible.builtin.command: "{{ ssh }} sudo -n id -un"
+      delegate_to: localhost
+      changed_when: false
+      register: admin_login
+      failed_when: admin_login.stdout != 'root'
+      loop: "{{ admins | default([]) }}"
+
+    - name: Other accounts still log in
+      ansible.builtin.command: "{{ ssh }} true"
+      delegate_to: localhost
+      changed_when: false
+      loop: "{{ logins | default([]) }}"
+
+    - name: Everyone else is refused
+      ansible.builtin.command: "{{ ssh }} true"
+      delegate_to: localhost
+      changed_when: false
+      register: refused_login
+      failed_when: "'Permission denied' not in refused_login.stderr"
+      loop: "{{ refused | default([]) }}"

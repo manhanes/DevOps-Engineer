@@ -1,0 +1,10 @@
+---
+# Same servers, later: alice left the list and bob is active again.
+admin_access_protected_users: [breakglass]
+admin_access_admins:
+  - name: bob
+    active: true
+    ssh_keys: ["{{ lookup('ansible.builtin.file', '/home/runner/.ssh/bob.pub') }}"]
+  - name: erin
+    active: true
+    ssh_keys: ["{{ lookup('ansible.builtin.file', '/home/runner/.ssh/erin.pub') }}"]
