@@ -1,0 +1,18 @@
+---
+- name: Check that the test servers are reachable and sudo works
+  hosts: servers
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 60
+
+    - name: Become root
+      ansible.builtin.command: id -un
+      become: true
+      changed_when: false
+      register: smoke_whoami
+
+    - name: Confirm we are root
+      ansible.builtin.assert:
+        that: smoke_whoami.stdout == "root"
