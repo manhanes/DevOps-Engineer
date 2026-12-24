@@ -1,0 +1,63 @@
+---
+# Read-only. Finds the current admins, including those created by hand,
+# and works out who has to lose access.
+
+- name: Find out which account Ansible connects with
+  ansible.builtin.command: id -un
+  # Without become, this is the login account and not root.
+  become: false
+  changed_when: false
+  # Commands are skipped in check mode by default. This one only reads.
+  check_mode: false
+  register: admin_access_connection
+
+- name: Refuse to remove the account Ansible is using
+  ansible.builtin.assert:
+    that: admin_access_connection.stdout not in inactive
+    fail_msg: "Refusing to continue: '{{ admin_access_connection.stdout }}' is inactive, but this play is connected with it."
+    quiet: true
+  vars:
+    inactive: "{{ admin_access_admins | rejectattr('active') | map(attribute='name') | list }}"
+
+- name: Read the local accounts
+  ansible.builtin.getent:
+    database: passwd
+    # Only local accounts: the role cannot lock users from LDAP or similar.
+    service: files
+
+- name: Ask sudo which accounts can become root
+  # sudo itself answers, so groups, sudoers files and aliases all count.
+  # Being allowed to run a root shell is what makes someone an admin here:
+  # accounts limited to a few commands are left alone.
+  ansible.builtin.command: "sudo -n -l -U {{ item }} /bin/sh"
+  become: true
+  changed_when: false
+  check_mode: false
+  # 0 = allowed, 1 = not allowed.
+  failed_when: admin_access_sudo.rc not in [0, 1]
+  register: admin_access_sudo
+  loop: "{{ login_accounts | difference(['root']) }}"
+  vars:
+    # Accounts without a login shell belong to services, not to people.
+    # In each getent entry, position 5 is the shell.
+    login_accounts: >-
+      {{ ansible_facts.getent_passwd | dict2items
+         | rejectattr('value.5', 'ansible.builtin.search', '/(nologin|false)$')
+         | map(attribute='key') | sort }}
+
+- name: Work out who has to lose access
+  ansible.builtin.set_fact:
+    admin_access_to_remove: "{{ (current + inactive) | unique | difference(keep) | sort }}"
+  vars:
+    current: "{{ admin_access_sudo.results | selectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+    # Inactive people lose access even if they no longer have sudo,
+    # because their keys may still work.
+    inactive: >-
+      {{ admin_access_admins | rejectattr('active') | map(attribute='name')
+         | intersect(ansible_facts.getent_passwd.keys()) }}
+    active: "{{ admin_access_admins | selectattr('active') | map(attribute='name') | list }}"
+    keep: "{{ active + admin_access_protected_users + [admin_access_connection.stdout] }}"
+
+- name: Show who has to lose access
+  ansible.builtin.debug:
+    msg: "Access to remove: {{ admin_access_to_remove | join(', ') or 'nobody' }}"

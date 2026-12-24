@@ -9,3 +9,7 @@
 #     ssh_keys:
 #       - ssh-ed25519 AAAA... alice@laptop
 admin_access_admins: []
+
+# Accounts the role must never touch, such as a break-glass account.
+# The account Ansible connects with is always protected.
+admin_access_protected_users: []

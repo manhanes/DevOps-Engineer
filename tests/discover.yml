@@ -1,0 +1,49 @@
+---
+- name: Check who is found as an admin
+  hosts: servers
+  become: true
+  vars:
+    good_key: "ssh-ed25519 {{ 'AAAAC3NzaC1lZDI1NTE5AAAAI' ~ 'A' * 43 }} test"
+    admin_access_protected_users: [breakglass]
+    admin_access_admins:
+      - {name: alice, active: true, ssh_keys: ["{{ good_key }}"]}
+      - {name: bob, active: false}
+      - {name: carol, active: false}
+  tasks:
+    - name: Prepare the accounts
+      ansible.builtin.include_tasks: tasks/prepare_accounts.yml
+
+    - name: Run the discovery
+      ansible.builtin.include_role:
+        name: admin_access
+        tasks_from: discover.yml
+
+    - name: Check the result
+      ansible.builtin.assert:
+        # bob: inactive. dave: admin by group. erin: admin by sudoers file.
+        # Left out: carol (no account), frank (one command only), grace (no sudo),
+        # svcbackup (no login shell), breakglass (protected), ansible (connection).
+        that: admin_access_to_remove == ['bob', 'dave', 'erin']
+        fail_msg: "Unexpected result: {{ admin_access_to_remove }}"
+
+    - name: Refuse to remove the connection account
+      block:
+        - name: Run the discovery with the connection account inactive
+          ansible.builtin.include_role:
+            name: admin_access
+            tasks_from: discover.yml
+          vars:
+            admin_access_admins:
+              - {name: alice, active: true, ssh_keys: ["{{ good_key }}"]}
+              - {name: ansible, active: false}
+        - name: Mark the list as accepted
+          ansible.builtin.set_fact:
+            connection_result: accepted
+      rescue:
+        - name: Keep the refusal message
+          ansible.builtin.set_fact:
+            connection_result: "{{ ansible_failed_result.msg }}"
+
+    - name: Check the refusal
+      ansible.builtin.assert:
+        that: "'this play is connected with it' in connection_result"

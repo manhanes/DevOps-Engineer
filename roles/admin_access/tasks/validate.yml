@@ -57,3 +57,12 @@
     that: admin_access_admins | selectattr('active') | length > 0
     fail_msg: "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."
     quiet: true
+
+- name: Check that no protected account is also in the list
+  ansible.builtin.assert:
+    # The two settings contradict each other: "manage it" and "never touch it".
+    that: both | length == 0
+    fail_msg: "Refusing to continue: {{ both | join(', ') }} cannot be both protected and in admin_access_admins."
+    quiet: true
+  vars:
+    both: "{{ admin_access_admins | map(attribute='name') | intersect(admin_access_protected_users) }}"

@@ -4,6 +4,7 @@
   hosts: servers
   gather_facts: false
   vars:
+    admin_access_protected_users: [breakglass]
     good_key: "ssh-ed25519 {{ 'AAAAC3NzaC1lZDI1NTE5AAAAI' ~ 'A' * 43 }} test"
   tasks:
     - name: Refuse unsafe lists
@@ -37,6 +38,9 @@
         - case: root in the list
           admins: [{name: root, active: true, ssh_keys: ["{{ good_key }}"]}]
           message: not a valid admin username
+        - case: protected account in the list
+          admins: [{name: breakglass, active: true, ssh_keys: ["{{ good_key }}"]}]
+          message: both protected and in
       loop_control:
         loop_var: refusal
         label: "{{ refusal.case }}"

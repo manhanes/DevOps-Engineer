@@ -1,0 +1,39 @@
+---
+# A server that was managed by hand before the role existed.
+- name: Remove the default account of the Ubuntu image
+  # The official image ships an "ubuntu" user with sudo. The role finds it, as it
+  # should, but both servers need the same accounts for the test to compare them.
+  ansible.builtin.user:
+    name: ubuntu
+    state: absent
+    remove: true
+
+- name: Create the existing accounts
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    groups: "{{ item.groups | default([]) }}"
+    append: true
+  loop:
+    - {name: bob}
+    - {name: dave, groups: ["{{ admin_group }}"]}
+    - {name: erin}
+    - {name: frank}
+    - {name: grace}
+    - {name: svcbackup, shell: /sbin/nologin}
+    - {name: breakglass, groups: ["{{ admin_group }}"]}
+  vars:
+    admin_group: "{{ 'wheel' if ansible_facts.os_family == 'RedHat' else 'sudo' }}"
+
+- name: Give sudo rights through files
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ item.name }}"
+    content: "{{ item.name }} ALL=(ALL) NOPASSWD: {{ item.commands }}\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+  loop:
+    - {name: erin, commands: ALL}
+    - {name: frank, commands: /usr/bin/id}
+    - {name: svcbackup, commands: ALL}

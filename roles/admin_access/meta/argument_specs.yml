@@ -22,3 +22,7 @@ argument_specs:
             type: list
             elements: str
             description: Public keys. Required when the admin is active.
+      admin_access_protected_users:
+        type: list
+        elements: str
+        description: Existing accounts the role must never touch.
