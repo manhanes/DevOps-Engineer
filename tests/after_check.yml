@@ -1,0 +1,20 @@
+---
+- name: Confirm that check mode changed nothing
+  hosts: servers
+  become: true
+  tasks:
+    - name: Look for the new account
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Look for the sudo files
+      ansible.builtin.find:
+        paths: /etc/sudoers.d
+        patterns: "admin-access-*"
+      register: sudo_files
+
+    - name: Check that neither exists
+      ansible.builtin.assert:
+        that:
+          - "'alice' not in ansible_facts.getent_passwd"
+          - sudo_files.matched == 0

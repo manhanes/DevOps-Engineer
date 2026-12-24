@@ -1,0 +1,6 @@
+---
+- name: Manage administrator access
+  hosts: all
+  become: true
+  roles:
+    - role: admin_access

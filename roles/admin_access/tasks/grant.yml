@@ -1,0 +1,44 @@
+---
+# Runs before any removal, so the server always has a working admin.
+
+- name: Create the admin users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    shell: /bin/bash
+    # A negative value clears the expiry date. This is what brings back
+    # someone who was removed before and is active again.
+    expires: -1
+  loop: "{{ admin_access_admins | selectattr('active') }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install the SSH keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    # exclusive drops every key that is not in the list, so a key deleted from
+    # the list stops working. It needs all the keys in a single call.
+    key: "{{ item.ssh_keys | join('\n') }}"
+    exclusive: true
+  # In check mode a new user does not exist yet, and this module needs one.
+  when: not ansible_check_mode or item.name in ansible_facts.getent_passwd
+  loop: "{{ admin_access_admins | selectattr('active') }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Give sudo rights
+  ansible.builtin.copy:
+    # One file per admin instead of the sudo/wheel group: it works the same way
+    # on every distribution and does not depend on the main sudoers file.
+    dest: "/etc/sudoers.d/admin-access-{{ item.name }}"
+    # NOPASSWD because these accounts log in with a key and have no password.
+    content: |
+      # Managed by Ansible (role admin_access). Manual changes will be lost.
+      {{ item.name }} ALL=(ALL:ALL) NOPASSWD: ALL
+    owner: root
+    group: root
+    mode: "0440"
+    # A syntax error in any sudoers file breaks sudo for everyone.
+    validate: visudo -cf %s
+  loop: "{{ admin_access_admins | selectattr('active') }}"
+  loop_control:
+    label: "{{ item.name }}"

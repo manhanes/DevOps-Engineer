@@ -7,6 +7,8 @@ RUN apt-get update \
 COPY tests/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 WORKDIR /work
+COPY requirements.yml playbook.yml ./
+RUN ansible-galaxy collection install -r requirements.yml -p /usr/share/ansible/collections
 COPY roles/ roles/
 COPY tests/ tests/
 USER 10001

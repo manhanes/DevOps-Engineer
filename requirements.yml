@@ -1,0 +1,5 @@
+---
+# Provides authorized_key, which is not part of ansible-core.
+collections:
+  - name: ansible.posix
+    version: 2.2.2

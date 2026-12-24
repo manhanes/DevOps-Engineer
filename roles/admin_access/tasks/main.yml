@@ -5,3 +5,6 @@
 
 - name: Discover who has admin access today
   ansible.builtin.import_tasks: discover.yml
+
+- name: Give access to the active admins
+  ansible.builtin.import_tasks: grant.yml

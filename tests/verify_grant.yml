@@ -1,0 +1,22 @@
+---
+# Uses real SSH logins, because the files being right does not prove access.
+- name: Check who can log in
+  hosts: servers
+  gather_facts: false
+  vars:
+    ssh: ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+  tasks:
+    - name: Active admins log in and become root
+      ansible.builtin.command: "{{ ssh }} -i /home/runner/.ssh/{{ item }} {{ item }}@{{ inventory_hostname }} sudo -n id -un"
+      delegate_to: localhost
+      changed_when: false
+      register: login
+      failed_when: login.stdout != 'root'
+      loop: [alice, erin]
+
+    - name: A key that is not in the list no longer works
+      ansible.builtin.command: "{{ ssh }} -i /home/runner/.ssh/old erin@{{ inventory_hostname }} true"
+      delegate_to: localhost
+      changed_when: false
+      register: old_key
+      failed_when: "'Permission denied' not in old_key.stderr"
