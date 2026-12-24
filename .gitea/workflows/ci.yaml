@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sonar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secrets (gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          tgz="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd /tmp
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tgz}"
+          echo "${GITLEAKS_SHA256}  ${tgz}" | sha256sum -c -
+          tar -xzf "$tgz" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          /tmp/gitleaks git --redact --verbose --no-banner --exit-code 1 .
+
+      - name: Dependências (trivy fs)
+        env:
+          TRIVY_VERSION: 0.72.0
+          TRIVY_SHA256: bbb64b9695866ce4a7a8f5c9592002c5961cab378577fa3f8a040df362b9b2ea
+        run: |
+          set -euo pipefail
+          tgz="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          cd /tmp
+          curl -sSfLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${tgz}"
+          echo "${TRIVY_SHA256}  ${tgz}" | sha256sum -c -
+          tar -xzf "$tgz" trivy
+          cd "$GITHUB_WORKSPACE"
+          /tmp/trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress .
+
+      - name: SonarQube analysis (quality gate bloqueante)
+        uses: SonarSource/sonarqube-scan-action@v8.1.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_ROOT_CERT: ${{ secrets.HARBOR_CA_CERT }}
+
+  publish:
+    needs: sonar
+    runs-on: ubuntu-latest
+    env:
+      HARBOR_HOST: harbor.my.home
+      IMAGE_REPOSITORY: harbor.my.home/ansible-admin-access/ansible-admin-access
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="${IMAGE_REPOSITORY}:${GITHUB_SHA}"
+          docker build -t "$image" .
+          container="$(docker run -d "$image")"
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          for i in $(seq 1 30); do
+            if docker exec "$container" python -c 'import urllib.request,sys; sys.exit(0 if urllib.request.urlopen("http://127.0.0.1:8080/").read()==b"ok" else 1)' 2>/dev/null; then
+              echo "Validado: app respondeu ok"; exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container"; exit 1
+
+      - name: Imagem (trivy image)
+        env:
+          TRIVY_VERSION: 0.72.0
+          TRIVY_SHA256: bbb64b9695866ce4a7a8f5c9592002c5961cab378577fa3f8a040df362b9b2ea
+        run: |
+          set -euo pipefail
+          tgz="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          cd /tmp
+          curl -sSfLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${tgz}"
+          echo "${TRIVY_SHA256}  ${tgz}" | sha256sum -c -
+          tar -xzf "$tgz" trivy
+          /tmp/trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress \
+            "${IMAGE_REPOSITORY}:${GITHUB_SHA}"
+
+      - name: Prepare Harbor certificate
+        if: github.event_name != 'pull_request'
+        shell: sh
+        env:
+          HARBOR_CA_CERT: ${{ secrets.HARBOR_CA_CERT }}
+        run: |
+          set -eu
+          test -n "$HARBOR_CA_CERT"
+          mkdir -p /usr/local/share/ca-certificates
+          printf '%s\n' "$HARBOR_CA_CERT" > /usr/local/share/ca-certificates/harbor.crt
+          update-ca-certificates
+
+      - name: Publish image to Harbor
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASS: ${{ secrets.HARBOR_PASS }}
+        run: |
+          set -euo pipefail
+          : "${HARBOR_USER:?Secret HARBOR_USER ausente}"
+          : "${HARBOR_PASS:?Secret HARBOR_PASS ausente}"
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s\n' "$HARBOR_PASS" |
+            docker login "$HARBOR_HOST" --username "$HARBOR_USER" --password-stdin
+          docker push "${IMAGE_REPOSITORY}:${GITHUB_SHA}"
+
+      - name: Assinar imagem (cosign, sem Rekor)
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          COSIGN_VERSION: v3.1.7
+          COSIGN_SHA256: 51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe
+          HARBOR_USER: ${{ secrets.HARBOR_USER }}
+          HARBOR_PASS: ${{ secrets.HARBOR_PASS }}
+          COSIGN_KEY_B64: ${{ secrets.COSIGN_KEY_B64 }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          COSIGN_PUBLIC_KEY: ${{ vars.COSIGN_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          : "${COSIGN_KEY_B64:?Secret COSIGN_KEY_B64 ausente}"
+          : "${COSIGN_PUBLIC_KEY:?Variavel COSIGN_PUBLIC_KEY ausente}"
+          curl -sSfL -o /tmp/cosign "https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-linux-amd64"
+          echo "${COSIGN_SHA256}  /tmp/cosign" | sha256sum -c -
+          chmod 0755 /tmp/cosign
+          ref="$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE_REPOSITORY}:${GITHUB_SHA}")"
+          case "$ref" in "${IMAGE_REPOSITORY}@sha256:"*) ;; *) echo "digest inesperado: $ref"; exit 1;; esac
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG" /tmp/cosign.pub /tmp/cosign.key' EXIT
+          (umask 077; printf '%s' "$COSIGN_KEY_B64" | base64 -d > /tmp/cosign.key)
+          printf '%s\n' "$HARBOR_PASS" | docker login "$HARBOR_HOST" --username "$HARBOR_USER" --password-stdin
+          /tmp/cosign sign --yes --key /tmp/cosign.key \
+            --tlog-upload=false --new-bundle-format=false --use-signing-config=false "$ref"
+          printf '%s\n' "$COSIGN_PUBLIC_KEY" > /tmp/cosign.pub
+          /tmp/cosign verify --key /tmp/cosign.pub --insecure-ignore-tlog=true "$ref" > /dev/null
+          echo "ASSINADA E VERIFICADA: $ref"
