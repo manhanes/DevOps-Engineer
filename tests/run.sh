@@ -37,6 +37,8 @@ for name in "${targets[@]}"; do
       sh -c 'umask 077; mkdir -p ~/.ssh; cat > ~/.ssh/authorized_keys'
 done
 
-docker exec -e ANSIBLE_HOST_KEY_CHECKING=False "$run-controller" \
-  ansible-playbook -i tests/inventory.ini tests/smoke.yml
+for test in smoke validate; do
+  docker exec -e ANSIBLE_HOST_KEY_CHECKING=False -e ANSIBLE_ROLES_PATH=roles "$run-controller" \
+    ansible-playbook -i tests/inventory.ini "tests/$test.yml"
+done
 echo "ALL TESTS PASSED"

@@ -1,0 +1,51 @@
+---
+# Each bad list must be refused with the right message, and a good one accepted.
+- name: Check the safety rules
+  hosts: servers
+  gather_facts: false
+  vars:
+    good_key: "ssh-ed25519 {{ 'AAAAC3NzaC1lZDI1NTE5AAAAI' ~ 'A' * 43 }} test"
+  tasks:
+    - name: Refuse unsafe lists
+      ansible.builtin.include_tasks: tasks/expect_refusal.yml
+      loop:
+        - case: empty list
+          admins: []
+          message: no active admin
+        - case: everyone inactive
+          admins: [{name: alice, active: false, ssh_keys: ["{{ good_key }}"]}]
+          message: no active admin
+        - case: active admin without keys
+          admins: [{name: alice, active: true}]
+          message: needs at least one key
+        - case: one good key and one broken key
+          admins: [{name: alice, active: true, ssh_keys: ["{{ good_key }}", ssh-ed25519 oops]}]
+          message: all keys must be valid
+        - case: two keys pasted as one
+          admins: [{name: alice, active: true, ssh_keys: ["{{ good_key }}\n{{ good_key }}"]}]
+          message: all keys must be valid
+        - case: quoted boolean
+          admins:
+            - {name: alice, active: true, ssh_keys: ["{{ good_key }}"]}
+            - {name: bob, active: "false"}
+          message: without quotes
+        - case: duplicated username
+          admins:
+            - {name: alice, active: true, ssh_keys: ["{{ good_key }}"]}
+            - {name: alice, active: false}
+          message: more than once
+        - case: root in the list
+          admins: [{name: root, active: true, ssh_keys: ["{{ good_key }}"]}]
+          message: not a valid admin username
+      loop_control:
+        loop_var: refusal
+        label: "{{ refusal.case }}"
+
+    - name: Accept a valid list
+      ansible.builtin.include_role:
+        name: admin_access
+        tasks_from: validate.yml
+      vars:
+        admin_access_admins:
+          - {name: alice, active: true, ssh_keys: ["{{ good_key }}"]}
+          - {name: bob, active: false}

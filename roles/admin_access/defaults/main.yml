@@ -1,0 +1,11 @@
+---
+# The full list of admins. The role treats it as the single source of truth.
+# It is empty on purpose: forgetting to set it stops the play instead of
+# removing everyone (see tasks/validate.yml).
+#
+# admin_access_admins:
+#   - name: alice
+#     active: true
+#     ssh_keys:
+#       - ssh-ed25519 AAAA... alice@laptop
+admin_access_admins: []

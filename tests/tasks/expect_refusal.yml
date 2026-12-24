@@ -1,0 +1,27 @@
+---
+- name: "Expect a refusal: {{ refusal.case }}"
+  block:
+    - name: Run only the validation
+      ansible.builtin.include_role:
+        name: admin_access
+        tasks_from: validate.yml
+      vars:
+        admin_access_admins: "{{ refusal.admins }}"
+
+    - name: Mark the list as accepted
+      ansible.builtin.set_fact:
+        refusal_result: accepted
+  rescue:
+    - name: Keep the refusal message
+      ansible.builtin.set_fact:
+        # With a loop, the message is inside the item that failed.
+        refusal_result: >-
+          {{ (ansible_failed_result.results | default([ansible_failed_result]))
+             | selectattr('failed', 'defined') | selectattr('failed')
+             | map(attribute='msg') | join(' ') }}
+
+- name: "Check the message: {{ refusal.case }}"
+  ansible.builtin.assert:
+    that: refusal.message in refusal_result
+    fail_msg: "Expected '{{ refusal.message }}', got '{{ refusal_result }}'."
+    quiet: true

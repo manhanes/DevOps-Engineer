@@ -1,0 +1,59 @@
+---
+# Read-only checks. If any of them fails, the server has not been touched.
+
+- name: Check usernames
+  ansible.builtin.assert:
+    that:
+      # Deliberately strict: lowercase names work on every distribution.
+      - item.name is ansible.builtin.regex('^[a-z_][a-z0-9_-]{0,31}\Z')
+      # root always exists and must not be created, locked or expired here.
+      - item.name != 'root'
+    fail_msg: "Refusing to continue: '{{ item.name }}' is not a valid admin username."
+    quiet: true
+  loop: "{{ admin_access_admins }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Check that each admin is listed only once
+  ansible.builtin.assert:
+    that: names | length == names | unique | length
+    fail_msg: "Refusing to continue: the same username appears more than once in admin_access_admins."
+    quiet: true
+  vars:
+    names: "{{ admin_access_admins | map(attribute='name') | list }}"
+
+- name: Check that active is a real boolean
+  ansible.builtin.assert:
+    # A quoted "false" is a non-empty string, which Jinja treats as true.
+    # Without this check, a typo could keep a former admin active.
+    that: item.active is boolean
+    fail_msg: "Refusing to continue: 'active' must be true or false, without quotes, for '{{ item.name }}'."
+    quiet: true
+  loop: "{{ admin_access_admins }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Check that every active admin has only valid SSH keys
+  ansible.builtin.assert:
+    that:
+      # An active admin without a key could never log in.
+      - keys | length > 0
+      - keys | reject('ansible.builtin.regex', key_format) | length == 0
+    fail_msg: "Refusing to continue: active admin '{{ item.name }}' needs at least one key, and all keys must be valid."
+    quiet: true
+  loop: "{{ admin_access_admins | selectattr('active') }}"
+  loop_control:
+    label: "{{ item.name }}"
+  vars:
+    keys: "{{ item.ssh_keys | default([]) }}"
+    # "<type> <base64> [comment]", on one line. This checks the format only:
+    # it cannot tell whether the person still holds the private key.
+    key_types: ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com
+    key_format: '^({{ key_types }}) AAAA[A-Za-z0-9+/]{60,}={0,2}( [^\r\n]*)?\Z'
+
+- name: Refuse to leave the server without an admin
+  ansible.builtin.assert:
+    # Active admins were already checked above, so each one has a valid key.
+    that: admin_access_admins | selectattr('active') | length > 0
+    fail_msg: "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."
+    quiet: true

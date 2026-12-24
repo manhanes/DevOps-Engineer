@@ -1,0 +1,4 @@
+---
+# The order matters. Nothing is changed until the whole list is validated.
+- name: Validate the admin list
+  ansible.builtin.import_tasks: validate.yml

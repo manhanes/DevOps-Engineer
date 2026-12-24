@@ -7,6 +7,7 @@ RUN apt-get update \
 COPY tests/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 WORKDIR /work
+COPY roles/ roles/
 COPY tests/ tests/
 USER 10001
 CMD ["sleep", "infinity"]
