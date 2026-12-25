@@ -1,0 +1,1273 @@
+2026-12-24T21:21:20.7082262Z PLAY [Check that the test servers are reachable and sudo works] ****************
+2026-12-24T21:21:20.7082824Z 
+2026-12-24T21:21:20.7083303Z TASK [Wait for SSH] ************************************************************
+2026-12-24T21:21:21.6112584Z ok: [ubuntu]
+2026-12-24T21:21:21.6113143Z ok: [rocky]
+2026-12-24T21:21:21.6113306Z 
+2026-12-24T21:21:21.6113442Z TASK [Become root] *************************************************************
+2026-12-24T21:21:22.3381356Z ok: [ubuntu]
+2026-12-24T21:21:22.3381807Z ok: [rocky]
+2026-12-24T21:21:22.3381937Z 
+2026-12-24T21:21:22.3382055Z TASK [Confirm we are root] *****************************************************
+2026-12-24T21:21:22.3653931Z ok: [ubuntu] => {
+2026-12-24T21:21:22.3654541Z     "changed": false,
+2026-12-24T21:21:22.3654696Z     "msg": "All assertions passed"
+2026-12-24T21:21:22.3654825Z }
+2026-12-24T21:21:22.3654930Z ok: [rocky] => {
+2026-12-24T21:21:22.3655060Z     "changed": false,
+2026-12-24T21:21:22.3655203Z     "msg": "All assertions passed"
+2026-12-24T21:21:22.3655310Z }
+2026-12-24T21:21:22.3655438Z 
+2026-12-24T21:21:22.3655549Z PLAY RECAP *********************************************************************
+2026-12-24T21:21:22.3655687Z rocky                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:21:22.3655840Z ubuntu                     : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:21:22.3655966Z 
+2026-12-24T21:21:22.9495354Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:21:22.9496238Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:21:23.2638091Z 
+2026-12-24T21:21:23.2638644Z PLAY [Check the safety rules] **************************************************
+2026-12-24T21:21:23.2638881Z 
+2026-12-24T21:21:23.2639092Z TASK [Refuse unsafe lists] *****************************************************
+2026-12-24T21:21:23.4131438Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=empty list)
+2026-12-24T21:21:23.4132194Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=everyone inactive)
+2026-12-24T21:21:23.4132538Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=active admin without keys)
+2026-12-24T21:21:23.4132944Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=one good key and one broken key)
+2026-12-24T21:21:23.4133296Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=two keys pasted as one)
+2026-12-24T21:21:23.4133612Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=quoted boolean)
+2026-12-24T21:21:23.4133964Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=duplicated username)
+2026-12-24T21:21:23.4134228Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=root in the list)
+2026-12-24T21:21:23.4134476Z included: /work/tests/tasks/expect_refusal.yml for ubuntu, rocky => (item=protected account in the list)
+2026-12-24T21:21:23.4134740Z 
+2026-12-24T21:21:23.4135003Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:23.4747424Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:23.4748101Z 
+2026-12-24T21:21:23.4748353Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:23.5465734Z skipping: [ubuntu]
+2026-12-24T21:21:23.5466393Z skipping: [rocky]
+2026-12-24T21:21:23.5466646Z 
+2026-12-24T21:21:23.5466931Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:23.5972894Z ok: [ubuntu]
+2026-12-24T21:21:23.5973447Z ok: [rocky]
+2026-12-24T21:21:23.5973658Z 
+2026-12-24T21:21:23.5973863Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:23.6719603Z skipping: [ubuntu]
+2026-12-24T21:21:23.6720234Z skipping: [rocky]
+2026-12-24T21:21:23.6720483Z 
+2026-12-24T21:21:23.6720746Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:23.7652279Z skipping: [ubuntu]
+2026-12-24T21:21:23.7652879Z skipping: [rocky]
+2026-12-24T21:21:23.7653129Z 
+2026-12-24T21:21:23.7653380Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:21:23.8238552Z [ERROR]: Task failed: Action failed: Refusing to continue: admin_access_admins has no active admin, so nobody could log in.
+2026-12-24T21:21:23.8239105Z Origin: /work/roles/admin_access/tasks/validate.yml:54:3
+2026-12-24T21:21:23.8239295Z 
+2026-12-24T21:21:23.8239582Z 52     key_format: '^({{ key_types }}) AAAA[A-Za-z0-9+/]{60,}={0,2}( [^\r\n]*)?\Z'
+2026-12-24T21:21:23.8239840Z 53
+2026-12-24T21:21:23.8240091Z 54 - name: Refuse to leave the server without an admin
+2026-12-24T21:21:23.8240329Z      ^ column 3
+2026-12-24T21:21:23.8240520Z 
+2026-12-24T21:21:23.8240772Z fatal: [ubuntu]: FAILED! => {"assertion": "admin_access_admins | selectattr('active') | length > 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."}
+2026-12-24T21:21:23.8241182Z fatal: [rocky]: FAILED! => {"assertion": "admin_access_admins | selectattr('active') | length > 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."}
+2026-12-24T21:21:23.8241534Z 
+2026-12-24T21:21:23.8241728Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:23.8908928Z ok: [ubuntu]
+2026-12-24T21:21:23.8909627Z ok: [rocky]
+2026-12-24T21:21:23.8909878Z 
+2026-12-24T21:21:23.8910128Z TASK [Check the message: empty list] *******************************************
+2026-12-24T21:21:23.9320631Z ok: [ubuntu]
+2026-12-24T21:21:23.9321124Z ok: [rocky]
+2026-12-24T21:21:23.9321255Z 
+2026-12-24T21:21:23.9321395Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:24.0085088Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:24.0085799Z 
+2026-12-24T21:21:24.0086051Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:24.0562169Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:24.0562864Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:24.0563120Z 
+2026-12-24T21:21:24.0563329Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:24.1093622Z ok: [ubuntu]
+2026-12-24T21:21:24.1094262Z ok: [rocky]
+2026-12-24T21:21:24.1094542Z 
+2026-12-24T21:21:24.1094748Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:24.1532638Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:24.1533062Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:24.1533181Z 
+2026-12-24T21:21:24.1533290Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:24.2388155Z skipping: [ubuntu]
+2026-12-24T21:21:24.2388872Z skipping: [rocky]
+2026-12-24T21:21:24.2389122Z 
+2026-12-24T21:21:24.2389330Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:21:24.2878428Z fatal: [ubuntu]: FAILED! => {"assertion": "admin_access_admins | selectattr('active') | length > 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."}
+2026-12-24T21:21:24.2879276Z fatal: [rocky]: FAILED! => {"assertion": "admin_access_admins | selectattr('active') | length > 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."}
+2026-12-24T21:21:24.2879646Z 
+2026-12-24T21:21:24.2879931Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:24.3430564Z ok: [ubuntu]
+2026-12-24T21:21:24.3431070Z ok: [rocky]
+2026-12-24T21:21:24.3431232Z 
+2026-12-24T21:21:24.3431366Z TASK [Check the message: everyone inactive] ************************************
+2026-12-24T21:21:24.3768848Z ok: [ubuntu]
+2026-12-24T21:21:24.3769519Z ok: [rocky]
+2026-12-24T21:21:24.3769781Z 
+2026-12-24T21:21:24.3769995Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:24.4327938Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:24.4328605Z 
+2026-12-24T21:21:24.4328900Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:24.4813648Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:24.4814363Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:24.4814615Z 
+2026-12-24T21:21:24.4814856Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:24.5370351Z ok: [ubuntu]
+2026-12-24T21:21:24.5371099Z ok: [rocky]
+2026-12-24T21:21:24.5371355Z 
+2026-12-24T21:21:24.5371708Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:24.5859793Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:24.5860431Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:24.5860598Z 
+2026-12-24T21:21:24.5860772Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:24.6485601Z [ERROR]: Task failed: Action failed: Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid.
+2026-12-24T21:21:24.6486326Z Origin: /work/roles/admin_access/tasks/validate.yml:36:3
+2026-12-24T21:21:24.6486598Z 
+2026-12-24T21:21:24.6486829Z 34     label: "{{ item.name }}"
+2026-12-24T21:21:24.6487159Z 35
+2026-12-24T21:21:24.6487427Z 36 - name: Check that every active admin has only valid SSH keys
+2026-12-24T21:21:24.6487770Z      ^ column 3
+2026-12-24T21:21:24.6487971Z 
+2026-12-24T21:21:24.6488163Z failed: [ubuntu] (item=alice) => {"ansible_loop_var": "item", "assertion": "keys | length > 0", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "alice"}, "msg": "Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid."}
+2026-12-24T21:21:24.6488540Z failed: [rocky] (item=alice) => {"ansible_loop_var": "item", "assertion": "keys | length > 0", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "alice"}, "msg": "Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid."}
+2026-12-24T21:21:24.6489014Z 
+2026-12-24T21:21:24.6489204Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:24.7059633Z ok: [ubuntu]
+2026-12-24T21:21:24.7060376Z ok: [rocky]
+2026-12-24T21:21:24.7060626Z 
+2026-12-24T21:21:24.7060841Z TASK [Check the message: active admin without keys] ****************************
+2026-12-24T21:21:24.7418636Z ok: [ubuntu]
+2026-12-24T21:21:24.7419147Z ok: [rocky]
+2026-12-24T21:21:24.7419278Z 
+2026-12-24T21:21:24.7419397Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:24.7975455Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:24.7975978Z 
+2026-12-24T21:21:24.7976113Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:24.8440906Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:24.8441534Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:24.8441769Z 
+2026-12-24T21:21:24.8441974Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:24.8982441Z ok: [ubuntu]
+2026-12-24T21:21:24.8983076Z ok: [rocky]
+2026-12-24T21:21:24.8983334Z 
+2026-12-24T21:21:24.8983592Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:24.9509211Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:24.9509853Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:24.9510062Z 
+2026-12-24T21:21:24.9510314Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:25.0250783Z failed: [ubuntu] (item=alice) => {"ansible_loop_var": "item", "assertion": "keys | reject('ansible.builtin.regex', key_format) | length == 0", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "alice", "ssh_keys": ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test", "ssh-ed25519 oops"]}, "msg": "Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid."}
+2026-12-24T21:21:25.0251497Z failed: [rocky] (item=alice) => {"ansible_loop_var": "item", "assertion": "keys | reject('ansible.builtin.regex', key_format) | length == 0", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "alice", "ssh_keys": ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test", "ssh-ed25519 oops"]}, "msg": "Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid."}
+2026-12-24T21:21:25.0251785Z 
+2026-12-24T21:21:25.0251947Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:25.0875496Z ok: [ubuntu]
+2026-12-24T21:21:25.0875964Z ok: [rocky]
+2026-12-24T21:21:25.0876279Z 
+2026-12-24T21:21:25.0876407Z TASK [Check the message: one good key and one broken key] **********************
+2026-12-24T21:21:25.1269207Z ok: [ubuntu]
+2026-12-24T21:21:25.1269866Z ok: [rocky]
+2026-12-24T21:21:25.1270119Z 
+2026-12-24T21:21:25.1270329Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:25.2038926Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:25.2039608Z 
+2026-12-24T21:21:25.2040005Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:25.2518414Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:25.2519129Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:25.2519426Z 
+2026-12-24T21:21:25.2519655Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:25.3055228Z ok: [ubuntu]
+2026-12-24T21:21:25.3055933Z ok: [rocky]
+2026-12-24T21:21:25.3056215Z 
+2026-12-24T21:21:25.3056442Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:25.3538867Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:25.3539342Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:25.3539522Z 
+2026-12-24T21:21:25.3539644Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:25.4253862Z failed: [ubuntu] (item=alice) => {"ansible_loop_var": "item", "assertion": "keys | reject('ansible.builtin.regex', key_format) | length == 0", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "alice", "ssh_keys": ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test"]}, "msg": "Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid."}
+2026-12-24T21:21:25.4254593Z failed: [rocky] (item=alice) => {"ansible_loop_var": "item", "assertion": "keys | reject('ansible.builtin.regex', key_format) | length == 0", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "alice", "ssh_keys": ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test"]}, "msg": "Refusing to continue: active admin 'alice' needs at least one key, and all keys must be valid."}
+2026-12-24T21:21:25.4254899Z 
+2026-12-24T21:21:25.4255030Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:25.4863802Z ok: [ubuntu]
+2026-12-24T21:21:25.4864299Z ok: [rocky]
+2026-12-24T21:21:25.4864483Z 
+2026-12-24T21:21:25.4864616Z TASK [Check the message: two keys pasted as one] *******************************
+2026-12-24T21:21:25.5266890Z ok: [ubuntu]
+2026-12-24T21:21:25.5267458Z ok: [rocky]
+2026-12-24T21:21:25.5267591Z 
+2026-12-24T21:21:25.5267700Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:25.5879940Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:25.5880436Z 
+2026-12-24T21:21:25.5880575Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:25.6677361Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:25.6678401Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:25.6678907Z ok: [rocky] => (item=bob)
+2026-12-24T21:21:25.6679495Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:21:25.6679891Z 
+2026-12-24T21:21:25.6680421Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:25.7231141Z ok: [ubuntu]
+2026-12-24T21:21:25.7231687Z ok: [rocky]
+2026-12-24T21:21:25.7231895Z 
+2026-12-24T21:21:25.7232256Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:25.8025477Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:25.8026268Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:25.8026419Z [ERROR]: Task failed: Action failed: Refusing to continue: 'active' must be true or false, without quotes, for 'bob'.
+2026-12-24T21:21:25.8026627Z Origin: /work/roles/admin_access/tasks/validate.yml:25:3
+2026-12-24T21:21:25.8026889Z 
+2026-12-24T21:21:25.8027049Z 23     names: "{{ admin_access_admins | map(attribute='name') | list }}"
+2026-12-24T21:21:25.8027220Z 24
+2026-12-24T21:21:25.8027329Z 25 - name: Check that active is a real boolean
+2026-12-24T21:21:25.8027445Z      ^ column 3
+2026-12-24T21:21:25.8027543Z 
+2026-12-24T21:21:25.8027651Z failed: [ubuntu] (item=bob) => {"ansible_loop_var": "item", "assertion": "item.active is boolean", "changed": false, "evaluated_to": false, "item": {"active": "false", "name": "bob"}, "msg": "Refusing to continue: 'active' must be true or false, without quotes, for 'bob'."}
+2026-12-24T21:21:25.8027906Z failed: [rocky] (item=bob) => {"ansible_loop_var": "item", "assertion": "item.active is boolean", "changed": false, "evaluated_to": false, "item": {"active": "false", "name": "bob"}, "msg": "Refusing to continue: 'active' must be true or false, without quotes, for 'bob'."}
+2026-12-24T21:21:25.8028117Z 
+2026-12-24T21:21:25.8028257Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:25.8595109Z ok: [ubuntu]
+2026-12-24T21:21:25.8595922Z ok: [rocky]
+2026-12-24T21:21:25.8596248Z 
+2026-12-24T21:21:25.8596671Z TASK [Check the message: quoted boolean] ***************************************
+2026-12-24T21:21:25.8923214Z ok: [ubuntu]
+2026-12-24T21:21:25.8923858Z ok: [rocky]
+2026-12-24T21:21:25.8924281Z 
+2026-12-24T21:21:25.8924734Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:25.9647879Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:25.9648617Z 
+2026-12-24T21:21:25.9648871Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:26.0523569Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:26.0524198Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:26.0524489Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:26.0524718Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:26.0524980Z 
+2026-12-24T21:21:26.0525187Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:26.1120228Z [ERROR]: Task failed: Action failed: Refusing to continue: the same username appears more than once in admin_access_admins.
+2026-12-24T21:21:26.1121101Z Origin: /work/roles/admin_access/tasks/validate.yml:17:3
+2026-12-24T21:21:26.1121414Z 
+2026-12-24T21:21:26.1121654Z 15     label: "{{ item.name }}"
+2026-12-24T21:21:26.1121876Z 16
+2026-12-24T21:21:26.1122070Z 17 - name: Check that each admin is listed only once
+2026-12-24T21:21:26.1122298Z      ^ column 3
+2026-12-24T21:21:26.1122537Z 
+2026-12-24T21:21:26.1122758Z fatal: [ubuntu]: FAILED! => {"assertion": "names | length == names | unique | length", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: the same username appears more than once in admin_access_admins."}
+2026-12-24T21:21:26.1123119Z fatal: [rocky]: FAILED! => {"assertion": "names | length == names | unique | length", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: the same username appears more than once in admin_access_admins."}
+2026-12-24T21:21:26.1123439Z 
+2026-12-24T21:21:26.1123681Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:26.1773793Z ok: [ubuntu]
+2026-12-24T21:21:26.1774572Z ok: [rocky]
+2026-12-24T21:21:26.1774960Z 
+2026-12-24T21:21:26.1775503Z TASK [Check the message: duplicated username] **********************************
+2026-12-24T21:21:26.2158980Z ok: [ubuntu]
+2026-12-24T21:21:26.2159658Z ok: [rocky]
+2026-12-24T21:21:26.2159907Z 
+2026-12-24T21:21:26.2160125Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:26.2931770Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:26.2932400Z 
+2026-12-24T21:21:26.2932628Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:26.3464816Z [ERROR]: Task failed: Action failed: Refusing to continue: 'root' is not a valid admin username.
+2026-12-24T21:21:26.3465565Z Origin: /work/roles/admin_access/tasks/validate.yml:4:3
+2026-12-24T21:21:26.3466104Z 
+2026-12-24T21:21:26.3466395Z 2 # Read-only checks. If any of them fails, the server has not been touched.
+2026-12-24T21:21:26.3466657Z 3
+2026-12-24T21:21:26.3466854Z 4 - name: Check usernames
+2026-12-24T21:21:26.3467117Z     ^ column 3
+2026-12-24T21:21:26.3467325Z 
+2026-12-24T21:21:26.3467783Z failed: [ubuntu] (item=root) => {"ansible_loop_var": "item", "assertion": "item.name != 'root'", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "root", "ssh_keys": ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test"]}, "msg": "Refusing to continue: 'root' is not a valid admin username."}
+2026-12-24T21:21:26.3468291Z failed: [rocky] (item=root) => {"ansible_loop_var": "item", "assertion": "item.name != 'root'", "changed": false, "evaluated_to": false, "item": {"active": true, "name": "root", "ssh_keys": ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test"]}, "msg": "Refusing to continue: 'root' is not a valid admin username."}
+2026-12-24T21:21:26.3468714Z 
+2026-12-24T21:21:26.3468905Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:26.4047066Z ok: [ubuntu]
+2026-12-24T21:21:26.4047954Z ok: [rocky]
+2026-12-24T21:21:26.4048215Z 
+2026-12-24T21:21:26.4048424Z TASK [Check the message: root in the list] *************************************
+2026-12-24T21:21:26.4460290Z ok: [ubuntu]
+2026-12-24T21:21:26.4460934Z ok: [rocky]
+2026-12-24T21:21:26.4461488Z 
+2026-12-24T21:21:26.4461775Z TASK [Run only the validation] *************************************************
+2026-12-24T21:21:26.5222639Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:26.5223350Z 
+2026-12-24T21:21:26.5223612Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:26.5705730Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:21:26.5706420Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:21:26.5706838Z 
+2026-12-24T21:21:26.5707059Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:26.6221338Z ok: [ubuntu]
+2026-12-24T21:21:26.6222139Z ok: [rocky]
+2026-12-24T21:21:26.6222403Z 
+2026-12-24T21:21:26.6222614Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:26.6704258Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:21:26.6705141Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:21:26.6705426Z 
+2026-12-24T21:21:26.6705653Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:26.7434240Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:21:26.7435270Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:21:26.7435529Z 
+2026-12-24T21:21:26.7435800Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:21:26.7995601Z ok: [ubuntu]
+2026-12-24T21:21:26.7996269Z ok: [rocky]
+2026-12-24T21:21:26.7996525Z 
+2026-12-24T21:21:26.7996740Z TASK [admin_access : Check that no protected account is also in the list] ******
+2026-12-24T21:21:26.8649491Z [ERROR]: Task failed: Action failed: Refusing to continue: breakglass cannot be both protected and in admin_access_admins.
+2026-12-24T21:21:26.8650286Z Origin: /work/roles/admin_access/tasks/validate.yml:61:3
+2026-12-24T21:21:26.8650570Z 
+2026-12-24T21:21:26.8650795Z 59     quiet: true
+2026-12-24T21:21:26.8651125Z 60
+2026-12-24T21:21:26.8651336Z 61 - name: Check that no protected account is also in the list
+2026-12-24T21:21:26.8651570Z      ^ column 3
+2026-12-24T21:21:26.8651822Z 
+2026-12-24T21:21:26.8652080Z fatal: [ubuntu]: FAILED! => {"assertion": "both | length == 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: breakglass cannot be both protected and in admin_access_admins."}
+2026-12-24T21:21:26.8652524Z fatal: [rocky]: FAILED! => {"assertion": "both | length == 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: breakglass cannot be both protected and in admin_access_admins."}
+2026-12-24T21:21:26.8652886Z 
+2026-12-24T21:21:26.8653183Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:26.9281693Z ok: [ubuntu]
+2026-12-24T21:21:26.9282416Z ok: [rocky]
+2026-12-24T21:21:26.9282686Z 
+2026-12-24T21:21:26.9283079Z TASK [Check the message: protected account in the list] ************************
+2026-12-24T21:21:26.9690279Z ok: [ubuntu]
+2026-12-24T21:21:26.9690947Z ok: [rocky]
+2026-12-24T21:21:26.9691527Z 
+2026-12-24T21:21:26.9691799Z TASK [Accept a valid list] *****************************************************
+2026-12-24T21:21:27.0392525Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:27.0393196Z 
+2026-12-24T21:21:27.0393693Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:27.1231499Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:27.1232440Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:27.1232828Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:21:27.1233052Z ok: [rocky] => (item=bob)
+2026-12-24T21:21:27.1233250Z 
+2026-12-24T21:21:27.1233602Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:27.1762314Z ok: [ubuntu]
+2026-12-24T21:21:27.1764834Z ok: [rocky]
+2026-12-24T21:21:27.1765242Z 
+2026-12-24T21:21:27.1765635Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:27.2561682Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:27.2563516Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:27.2563894Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:21:27.2564113Z ok: [rocky] => (item=bob)
+2026-12-24T21:21:27.2564332Z 
+2026-12-24T21:21:27.2564605Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:27.3236586Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:27.3237269Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:27.3237532Z 
+2026-12-24T21:21:27.3237754Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:21:27.3739400Z ok: [ubuntu]
+2026-12-24T21:21:27.3740122Z ok: [rocky]
+2026-12-24T21:21:27.3740390Z 
+2026-12-24T21:21:27.3740635Z TASK [admin_access : Check that no protected account is also in the list] ******
+2026-12-24T21:21:27.4412356Z ok: [ubuntu]
+2026-12-24T21:21:27.4412811Z ok: [rocky]
+2026-12-24T21:21:27.4412942Z 
+2026-12-24T21:21:27.4413083Z PLAY RECAP *********************************************************************
+2026-12-24T21:21:27.4413236Z rocky                      : ok=64   changed=0    unreachable=0    failed=0    skipped=4    rescued=9    ignored=0   
+2026-12-24T21:21:27.4413392Z ubuntu                     : ok=64   changed=0    unreachable=0    failed=0    skipped=4    rescued=9    ignored=0   
+2026-12-24T21:21:27.4413521Z 
+2026-12-24T21:21:28.1262859Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:21:28.1263728Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:21:28.4299613Z 
+2026-12-24T21:21:28.4300290Z PLAY [Check who is found as an admin] ******************************************
+2026-12-24T21:21:28.4300650Z 
+2026-12-24T21:21:28.4300873Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:21:29.7109858Z ok: [ubuntu]
+2026-12-24T21:21:29.7110421Z ok: [rocky]
+2026-12-24T21:21:29.7110540Z 
+2026-12-24T21:21:29.7110639Z TASK [Prepare the accounts] ****************************************************
+2026-12-24T21:21:29.7550814Z included: /work/tests/tasks/prepare_accounts.yml for ubuntu, rocky
+2026-12-24T21:21:29.7551319Z 
+2026-12-24T21:21:29.7551455Z TASK [Remove the default account of the Ubuntu image] **************************
+2026-12-24T21:21:30.8252667Z ok: [rocky]
+2026-12-24T21:21:30.8253680Z changed: [ubuntu]
+2026-12-24T21:21:30.8253990Z 
+2026-12-24T21:21:30.8254316Z TASK [Create the existing accounts] ********************************************
+2026-12-24T21:21:37.1621691Z changed: [ubuntu] => (item={'name': 'bob'})
+2026-12-24T21:21:37.1622418Z changed: [rocky] => (item={'name': 'bob'})
+2026-12-24T21:21:37.1622607Z changed: [ubuntu] => (item={'name': 'dave', 'groups': ['sudo']})
+2026-12-24T21:21:37.1622774Z changed: [rocky] => (item={'name': 'dave', 'groups': ['wheel']})
+2026-12-24T21:21:37.1622950Z changed: [ubuntu] => (item={'name': 'erin'})
+2026-12-24T21:21:37.1623111Z changed: [rocky] => (item={'name': 'erin'})
+2026-12-24T21:21:37.1623238Z changed: [ubuntu] => (item={'name': 'frank'})
+2026-12-24T21:21:37.1623366Z changed: [rocky] => (item={'name': 'frank'})
+2026-12-24T21:21:37.1623562Z changed: [ubuntu] => (item={'name': 'grace'})
+2026-12-24T21:21:37.1623691Z changed: [rocky] => (item={'name': 'grace'})
+2026-12-24T21:21:37.1623826Z changed: [ubuntu] => (item={'name': 'svcbackup', 'shell': '/sbin/nologin'})
+2026-12-24T21:21:37.1624009Z changed: [rocky] => (item={'name': 'svcbackup', 'shell': '/sbin/nologin'})
+2026-12-24T21:21:37.1624157Z changed: [ubuntu] => (item={'name': 'breakglass', 'groups': ['sudo']})
+2026-12-24T21:21:37.1624295Z changed: [rocky] => (item={'name': 'breakglass', 'groups': ['wheel']})
+2026-12-24T21:21:37.1624429Z 
+2026-12-24T21:21:37.1624639Z TASK [Give sudo rights through files] ******************************************
+2026-12-24T21:21:40.3624952Z changed: [ubuntu] => (item={'name': 'erin', 'commands': 'ALL'})
+2026-12-24T21:21:40.3625480Z changed: [rocky] => (item={'name': 'erin', 'commands': 'ALL'})
+2026-12-24T21:21:40.3625791Z changed: [ubuntu] => (item={'name': 'frank', 'commands': '/usr/bin/id'})
+2026-12-24T21:21:40.3625981Z changed: [rocky] => (item={'name': 'frank', 'commands': '/usr/bin/id'})
+2026-12-24T21:21:40.3626161Z changed: [ubuntu] => (item={'name': 'svcbackup', 'commands': 'ALL'})
+2026-12-24T21:21:40.3626315Z changed: [rocky] => (item={'name': 'svcbackup', 'commands': 'ALL'})
+2026-12-24T21:21:40.3626524Z 
+2026-12-24T21:21:40.3626642Z TASK [Run the discovery] *******************************************************
+2026-12-24T21:21:40.4310443Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:40.4311043Z 
+2026-12-24T21:21:40.4311209Z TASK [admin_access : Find out which account Ansible connects with] *************
+2026-12-24T21:21:41.0750833Z ok: [rocky]
+2026-12-24T21:21:41.0751222Z ok: [ubuntu]
+2026-12-24T21:21:41.0751505Z 
+2026-12-24T21:21:41.0751626Z TASK [admin_access : Refuse to remove the account Ansible is using] ************
+2026-12-24T21:21:41.1334172Z ok: [ubuntu]
+2026-12-24T21:21:41.1334731Z ok: [rocky]
+2026-12-24T21:21:41.1334875Z 
+2026-12-24T21:21:41.1334992Z TASK [admin_access : Read the local accounts] **********************************
+2026-12-24T21:21:41.8073615Z ok: [ubuntu]
+2026-12-24T21:21:41.8074134Z ok: [rocky]
+2026-12-24T21:21:41.8074340Z 
+2026-12-24T21:21:41.8074483Z TASK [admin_access : Ask sudo which accounts can become root] ******************
+2026-12-24T21:21:47.2600615Z ok: [ubuntu] => (item=grace)
+2026-12-24T21:21:47.2601249Z ok: [rocky] => (item=grace)
+2026-12-24T21:21:47.2601420Z ok: [ubuntu] => (item=frank)
+2026-12-24T21:21:47.2601552Z ok: [rocky] => (item=frank)
+2026-12-24T21:21:47.2601686Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:21:47.2601910Z ok: [rocky] => (item=bob)
+2026-12-24T21:21:47.2602081Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:21:47.2602207Z ok: [rocky] => (item=erin)
+2026-12-24T21:21:47.2602396Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:21:47.2602534Z ok: [rocky] => (item=halt)
+2026-12-24T21:21:47.2602651Z ok: [ubuntu] => (item=ansible)
+2026-12-24T21:21:47.2602776Z ok: [rocky] => (item=shutdown)
+2026-12-24T21:21:47.2602942Z ok: [ubuntu] => (item=sync)
+2026-12-24T21:21:47.2603142Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:21:47.2603265Z ok: [rocky] => (item=dave)
+2026-12-24T21:21:47.2603408Z ok: [rocky] => (item=ansible)
+2026-12-24T21:21:47.2603533Z ok: [rocky] => (item=sync)
+2026-12-24T21:21:47.2603657Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:21:47.2603809Z 
+2026-12-24T21:21:47.2603971Z TASK [admin_access : Work out who has to lose access] **************************
+2026-12-24T21:21:47.3528342Z ok: [ubuntu]
+2026-12-24T21:21:47.3528843Z ok: [rocky]
+2026-12-24T21:21:47.3528974Z 
+2026-12-24T21:21:47.3529246Z TASK [admin_access : Show who has to lose access] ******************************
+2026-12-24T21:21:47.4422887Z ok: [ubuntu] => {
+2026-12-24T21:21:47.4423631Z     "msg": "Access to remove: bob, dave, erin"
+2026-12-24T21:21:47.4423947Z }
+2026-12-24T21:21:47.4424310Z ok: [rocky] => {
+2026-12-24T21:21:47.4424600Z     "msg": "Access to remove: bob, dave, erin"
+2026-12-24T21:21:47.4424824Z }
+2026-12-24T21:21:47.4425121Z 
+2026-12-24T21:21:47.4425330Z TASK [Check the result] ********************************************************
+2026-12-24T21:21:47.4881004Z ok: [ubuntu] => {
+2026-12-24T21:21:47.4881505Z     "changed": false,
+2026-12-24T21:21:47.4881783Z     "msg": "All assertions passed"
+2026-12-24T21:21:47.4881933Z }
+2026-12-24T21:21:47.4882043Z ok: [rocky] => {
+2026-12-24T21:21:47.4882221Z     "changed": false,
+2026-12-24T21:21:47.4882357Z     "msg": "All assertions passed"
+2026-12-24T21:21:47.4882516Z }
+2026-12-24T21:21:47.4882653Z 
+2026-12-24T21:21:47.4882772Z TASK [Run the discovery with the connection account inactive] ******************
+2026-12-24T21:21:47.5544392Z included: admin_access for ubuntu, rocky
+2026-12-24T21:21:47.5544950Z 
+2026-12-24T21:21:47.5545250Z TASK [admin_access : Find out which account Ansible connects with] *************
+2026-12-24T21:21:48.1210715Z ok: [ubuntu]
+2026-12-24T21:21:48.1211235Z ok: [rocky]
+2026-12-24T21:21:48.1211445Z 
+2026-12-24T21:21:48.1211581Z TASK [admin_access : Refuse to remove the account Ansible is using] ************
+2026-12-24T21:21:48.1847071Z [ERROR]: Task failed: Action failed: Refusing to continue: 'ansible' is inactive, but this play is connected with it.
+2026-12-24T21:21:48.1847868Z Origin: /work/roles/admin_access/tasks/discover.yml:14:3
+2026-12-24T21:21:48.1848161Z 
+2026-12-24T21:21:48.1848371Z 12   register: admin_access_connection
+2026-12-24T21:21:48.1848646Z 13
+2026-12-24T21:21:48.1848904Z 14 - name: Refuse to remove the account Ansible is using
+2026-12-24T21:21:48.1849143Z      ^ column 3
+2026-12-24T21:21:48.1849338Z 
+2026-12-24T21:21:48.1849535Z fatal: [ubuntu]: FAILED! => {"assertion": "admin_access_connection.stdout not in inactive", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: 'ansible' is inactive, but this play is connected with it."}
+2026-12-24T21:21:48.1849925Z fatal: [rocky]: FAILED! => {"assertion": "admin_access_connection.stdout not in inactive", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: 'ansible' is inactive, but this play is connected with it."}
+2026-12-24T21:21:48.1850231Z 
+2026-12-24T21:21:48.1850418Z TASK [Keep the refusal message] ************************************************
+2026-12-24T21:21:48.2286467Z ok: [ubuntu]
+2026-12-24T21:21:48.2287099Z ok: [rocky]
+2026-12-24T21:21:48.2287335Z 
+2026-12-24T21:21:48.2287794Z TASK [Check the refusal] *******************************************************
+2026-12-24T21:21:48.2663360Z ok: [ubuntu] => {
+2026-12-24T21:21:48.2664030Z     "changed": false,
+2026-12-24T21:21:48.2664302Z     "msg": "All assertions passed"
+2026-12-24T21:21:48.2664546Z }
+2026-12-24T21:21:48.2664791Z ok: [rocky] => {
+2026-12-24T21:21:48.2664996Z     "changed": false,
+2026-12-24T21:21:48.2665196Z     "msg": "All assertions passed"
+2026-12-24T21:21:48.2665482Z }
+2026-12-24T21:21:48.2665681Z 
+2026-12-24T21:21:48.2665892Z PLAY RECAP *********************************************************************
+2026-12-24T21:21:48.2666135Z rocky                      : ok=17   changed=2    unreachable=0    failed=0    skipped=0    rescued=1    ignored=0   
+2026-12-24T21:21:48.2666484Z ubuntu                     : ok=17   changed=3    unreachable=0    failed=0    skipped=0    rescued=1    ignored=0   
+2026-12-24T21:21:48.2666814Z 
+2026-12-24T21:21:48.8705746Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:21:48.8706598Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:21:49.1714100Z 
+2026-12-24T21:21:49.1714756Z PLAY [Give the existing accounts working keys] *********************************
+2026-12-24T21:21:49.1715085Z 
+2026-12-24T21:21:49.1715303Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:21:50.4966894Z ok: [ubuntu]
+2026-12-24T21:21:50.4967352Z ok: [rocky]
+2026-12-24T21:21:50.4967533Z 
+2026-12-24T21:21:50.4967656Z TASK [Install the keys] ********************************************************
+2026-12-24T21:21:52.9022704Z changed: [ubuntu] => (item={'user': 'bob', 'key': 'bob'})
+2026-12-24T21:21:52.9023507Z changed: [rocky] => (item={'user': 'bob', 'key': 'bob'})
+2026-12-24T21:21:52.9023995Z changed: [ubuntu] => (item={'user': 'dave', 'key': 'dave'})
+2026-12-24T21:21:52.9024414Z changed: [rocky] => (item={'user': 'dave', 'key': 'dave'})
+2026-12-24T21:21:52.9024708Z changed: [ubuntu] => (item={'user': 'breakglass', 'key': 'breakglass'})
+2026-12-24T21:21:52.9024995Z changed: [rocky] => (item={'user': 'breakglass', 'key': 'breakglass'})
+2026-12-24T21:21:52.9025558Z changed: [ubuntu] => (item={'user': 'erin', 'key': 'old'})
+2026-12-24T21:21:52.9025930Z changed: [rocky] => (item={'user': 'erin', 'key': 'old'})
+2026-12-24T21:21:52.9026253Z 
+2026-12-24T21:21:52.9026689Z PLAY RECAP *********************************************************************
+2026-12-24T21:21:52.9027066Z rocky                      : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:21:52.9027540Z ubuntu                     : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:21:52.9027906Z 
+2026-12-24T21:21:52.9887231Z === Before: the old admins can log in
+2026-12-24T21:21:53.5147006Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:21:53.5147857Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:21:53.8060159Z 
+2026-12-24T21:21:53.8060840Z PLAY [Check who can log in] ****************************************************
+2026-12-24T21:21:53.8061155Z 
+2026-12-24T21:21:53.8061369Z TASK [Active admins log in and become root] ************************************
+2026-12-24T21:21:53.8921498Z skipping: [ubuntu]
+2026-12-24T21:21:53.8922077Z skipping: [rocky]
+2026-12-24T21:21:53.8922289Z 
+2026-12-24T21:21:53.8922475Z TASK [Other accounts still log in] *********************************************
+2026-12-24T21:21:56.5190309Z ok: [rocky -> localhost] => (item=bob:bob)
+2026-12-24T21:21:56.5190882Z ok: [ubuntu -> localhost] => (item=bob:bob)
+2026-12-24T21:21:56.5191033Z ok: [rocky -> localhost] => (item=dave:dave)
+2026-12-24T21:21:56.5191250Z ok: [ubuntu -> localhost] => (item=dave:dave)
+2026-12-24T21:21:56.5191472Z ok: [rocky -> localhost] => (item=breakglass:breakglass)
+2026-12-24T21:21:56.5191649Z ok: [ubuntu -> localhost] => (item=breakglass:breakglass)
+2026-12-24T21:21:56.5191764Z ok: [rocky -> localhost] => (item=erin:old)
+2026-12-24T21:21:56.5192508Z ok: [ubuntu -> localhost] => (item=erin:old)
+2026-12-24T21:21:56.5192835Z 
+2026-12-24T21:21:56.5193059Z TASK [Everyone else is refused] ************************************************
+2026-12-24T21:21:56.6061992Z skipping: [ubuntu]
+2026-12-24T21:21:56.6062676Z skipping: [rocky]
+2026-12-24T21:21:56.6062935Z 
+2026-12-24T21:21:56.6063150Z PLAY RECAP *********************************************************************
+2026-12-24T21:21:56.6063505Z rocky                      : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-24T21:21:56.6063836Z ubuntu                     : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-24T21:21:56.6064094Z 
+2026-12-24T21:21:56.6902537Z === Check mode on servers without the new admin
+2026-12-24T21:21:57.1991042Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:21:57.1991954Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:21:57.5621170Z 
+2026-12-24T21:21:57.5621751Z PLAY [Manage administrator access] *********************************************
+2026-12-24T21:21:57.5621965Z 
+2026-12-24T21:21:57.5622096Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:21:58.8325894Z ok: [ubuntu]
+2026-12-24T21:21:58.8326568Z ok: [rocky]
+2026-12-24T21:21:58.8326732Z 
+2026-12-24T21:21:58.8326865Z TASK [admin_access : Validating arguments against arg spec 'main' - Manage who can log in as an administrator] ***
+2026-12-24T21:21:58.8822396Z ok: [ubuntu]
+2026-12-24T21:21:58.8823077Z ok: [rocky]
+2026-12-24T21:21:58.8823356Z 
+2026-12-24T21:21:58.8823588Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:21:58.9909310Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:58.9909775Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:58.9909915Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:21:58.9910025Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:21:58.9910184Z ok: [rocky] => (item=erin)
+2026-12-24T21:21:58.9910296Z ok: [rocky] => (item=bob)
+2026-12-24T21:21:58.9910398Z 
+2026-12-24T21:21:58.9910507Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:21:59.0574822Z ok: [ubuntu]
+2026-12-24T21:21:59.0575540Z ok: [rocky]
+2026-12-24T21:21:59.0575786Z 
+2026-12-24T21:21:59.0576068Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:21:59.1679721Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:59.1680388Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:59.1680683Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:21:59.1680909Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:21:59.1681114Z ok: [rocky] => (item=erin)
+2026-12-24T21:21:59.1681384Z ok: [rocky] => (item=bob)
+2026-12-24T21:21:59.1681636Z 
+2026-12-24T21:21:59.1681839Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:21:59.2900104Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:21:59.2900562Z ok: [rocky] => (item=alice)
+2026-12-24T21:21:59.2900696Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:21:59.2900934Z ok: [rocky] => (item=erin)
+2026-12-24T21:21:59.2901054Z 
+2026-12-24T21:21:59.2901161Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:21:59.3445890Z ok: [ubuntu]
+2026-12-24T21:21:59.3446927Z ok: [rocky]
+2026-12-24T21:21:59.3447367Z 
+2026-12-24T21:21:59.3447834Z TASK [admin_access : Check that no protected account is also in the list] ******
+2026-12-24T21:21:59.4054387Z ok: [ubuntu]
+2026-12-24T21:21:59.4054859Z ok: [rocky]
+2026-12-24T21:21:59.4055015Z 
+2026-12-24T21:21:59.4055161Z TASK [admin_access : Find out which account Ansible connects with] *************
+2026-12-24T21:22:00.0820393Z ok: [ubuntu]
+2026-12-24T21:22:00.0820863Z ok: [rocky]
+2026-12-24T21:22:00.0821003Z 
+2026-12-24T21:22:00.0821150Z TASK [admin_access : Refuse to remove the account Ansible is using] ************
+2026-12-24T21:22:00.1390606Z ok: [ubuntu]
+2026-12-24T21:22:00.1391383Z ok: [rocky]
+2026-12-24T21:22:00.1391635Z 
+2026-12-24T21:22:00.1391928Z TASK [admin_access : Read the local accounts] **********************************
+2026-12-24T21:22:00.7970011Z ok: [ubuntu]
+2026-12-24T21:22:00.7970520Z ok: [rocky]
+2026-12-24T21:22:00.7970675Z 
+2026-12-24T21:22:00.7970844Z TASK [admin_access : Ask sudo which accounts can become root] ******************
+2026-12-24T21:22:06.1116273Z ok: [ubuntu] => (item=frank)
+2026-12-24T21:22:06.1116802Z ok: [rocky] => (item=shutdown)
+2026-12-24T21:22:06.1116951Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:22:06.1117091Z ok: [rocky] => (item=frank)
+2026-12-24T21:22:06.1117202Z ok: [ubuntu] => (item=ansible)
+2026-12-24T21:22:06.1117314Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:22:06.1117423Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:06.1117541Z ok: [rocky] => (item=ansible)
+2026-12-24T21:22:06.1117687Z ok: [ubuntu] => (item=sync)
+2026-12-24T21:22:06.1117797Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:06.1117901Z ok: [ubuntu] => (item=grace)
+2026-12-24T21:22:06.1118016Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:06.1118117Z ok: [rocky] => (item=sync)
+2026-12-24T21:22:06.1118253Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:06.1118356Z ok: [rocky] => (item=grace)
+2026-12-24T21:22:06.1118466Z ok: [rocky] => (item=halt)
+2026-12-24T21:22:06.1118570Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:06.1118673Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:06.1118771Z 
+2026-12-24T21:22:06.1118874Z TASK [admin_access : Work out who has to lose access] **************************
+2026-12-24T21:22:06.1851611Z ok: [ubuntu]
+2026-12-24T21:22:06.1852056Z ok: [rocky]
+2026-12-24T21:22:06.1852263Z 
+2026-12-24T21:22:06.1852381Z TASK [admin_access : Show who has to lose access] ******************************
+2026-12-24T21:22:06.2461735Z ok: [ubuntu] => {
+2026-12-24T21:22:06.2462273Z     "msg": "Access to remove: bob, dave"
+2026-12-24T21:22:06.2462434Z }
+2026-12-24T21:22:06.2462544Z ok: [rocky] => {
+2026-12-24T21:22:06.2462660Z     "msg": "Access to remove: bob, dave"
+2026-12-24T21:22:06.2462769Z }
+2026-12-24T21:22:06.2462920Z 
+2026-12-24T21:22:06.2463024Z TASK [admin_access : Create the admin users] ***********************************
+2026-12-24T21:22:07.5834585Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:22:07.5835117Z changed: [rocky] => (item=alice)
+2026-12-24T21:22:07.5835304Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:07.5835444Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:07.5835564Z 
+2026-12-24T21:22:07.5835742Z TASK [admin_access : Install the SSH keys] *************************************
+2026-12-24T21:22:08.3515329Z skipping: [ubuntu] => (item=alice) 
+2026-12-24T21:22:08.3515854Z skipping: [rocky] => (item=alice) 
+2026-12-24T21:22:08.3516022Z changed: [ubuntu] => (item=erin)
+2026-12-24T21:22:08.3516169Z changed: [rocky] => (item=erin)
+2026-12-24T21:22:08.3516294Z 
+2026-12-24T21:22:08.3516486Z TASK [admin_access : Give sudo rights] *****************************************
+2026-12-24T21:22:09.5794171Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:22:09.5794669Z changed: [rocky] => (item=alice)
+2026-12-24T21:22:09.5794825Z changed: [ubuntu] => (item=erin)
+2026-12-24T21:22:09.5794954Z changed: [rocky] => (item=erin)
+2026-12-24T21:22:09.5795076Z 
+2026-12-24T21:22:09.5795194Z TASK [admin_access : Lock the accounts] ****************************************
+2026-12-24T21:22:10.7687747Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:22:10.7688295Z changed: [rocky] => (item=bob)
+2026-12-24T21:22:10.7688529Z changed: [ubuntu] => (item=dave)
+2026-12-24T21:22:10.7688672Z changed: [rocky] => (item=dave)
+2026-12-24T21:22:10.7688796Z 
+2026-12-24T21:22:10.7688961Z TASK [admin_access : Remove their SSH keys] ************************************
+2026-12-24T21:22:11.9428616Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:22:11.9429164Z changed: [rocky] => (item=bob)
+2026-12-24T21:22:11.9429329Z changed: [ubuntu] => (item=dave)
+2026-12-24T21:22:11.9429466Z changed: [rocky] => (item=dave)
+2026-12-24T21:22:11.9429587Z 
+2026-12-24T21:22:11.9429711Z TASK [admin_access : Remove the sudo rights given by this role] ****************
+2026-12-24T21:22:13.0532481Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:13.0532901Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:13.0533027Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:13.0533128Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:13.0533231Z 
+2026-12-24T21:22:13.0533324Z PLAY RECAP *********************************************************************
+2026-12-24T21:22:13.0533452Z rocky                      : ok=20   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:13.0533640Z ubuntu                     : ok=20   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:13.0533754Z 
+2026-12-24T21:22:13.6528679Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:22:13.6529620Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:22:13.9472592Z 
+2026-12-24T21:22:13.9473164Z PLAY [Confirm that check mode changed nothing] *********************************
+2026-12-24T21:22:13.9473470Z 
+2026-12-24T21:22:13.9473613Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:22:15.1802496Z ok: [ubuntu]
+2026-12-24T21:22:15.1803056Z ok: [rocky]
+2026-12-24T21:22:15.1803252Z 
+2026-12-24T21:22:15.1803412Z TASK [Look for the new account] ************************************************
+2026-12-24T21:22:15.8584943Z ok: [ubuntu]
+2026-12-24T21:22:15.8585444Z ok: [rocky]
+2026-12-24T21:22:15.8585611Z 
+2026-12-24T21:22:15.8585738Z TASK [Look for the sudo files] *************************************************
+2026-12-24T21:22:16.5241889Z ok: [ubuntu]
+2026-12-24T21:22:16.5242373Z ok: [rocky]
+2026-12-24T21:22:16.5242512Z 
+2026-12-24T21:22:16.5242625Z TASK [Check that neither exists] ***********************************************
+2026-12-24T21:22:16.5572074Z ok: [ubuntu] => {
+2026-12-24T21:22:16.5572564Z     "changed": false,
+2026-12-24T21:22:16.5572707Z     "msg": "All assertions passed"
+2026-12-24T21:22:16.5572828Z }
+2026-12-24T21:22:16.5572929Z ok: [rocky] => {
+2026-12-24T21:22:16.5573030Z     "changed": false,
+2026-12-24T21:22:16.5573129Z     "msg": "All assertions passed"
+2026-12-24T21:22:16.5573233Z }
+2026-12-24T21:22:16.5573364Z 
+2026-12-24T21:22:16.5573461Z PLAY RECAP *********************************************************************
+2026-12-24T21:22:16.5573584Z rocky                      : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:16.5573740Z ubuntu                     : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:16.5573857Z 
+2026-12-24T21:22:16.6308575Z === First run
+2026-12-24T21:22:17.1915560Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:22:17.1916508Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:22:17.5477060Z 
+2026-12-24T21:22:17.5477801Z PLAY [Manage administrator access] *********************************************
+2026-12-24T21:22:17.5478134Z 
+2026-12-24T21:22:17.5478349Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:22:18.8021054Z ok: [ubuntu]
+2026-12-24T21:22:18.8021632Z ok: [rocky]
+2026-12-24T21:22:18.8021788Z 
+2026-12-24T21:22:18.8021917Z TASK [admin_access : Validating arguments against arg spec 'main' - Manage who can log in as an administrator] ***
+2026-12-24T21:22:18.8510002Z ok: [ubuntu]
+2026-12-24T21:22:18.8510532Z ok: [rocky]
+2026-12-24T21:22:18.8510711Z 
+2026-12-24T21:22:18.8510870Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:22:18.9499299Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:18.9499956Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:18.9500221Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:18.9500526Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:18.9500977Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:18.9501237Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:18.9501436Z 
+2026-12-24T21:22:18.9501631Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:22:19.0098711Z ok: [ubuntu]
+2026-12-24T21:22:19.0099372Z ok: [rocky]
+2026-12-24T21:22:19.0099607Z 
+2026-12-24T21:22:19.0099821Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:22:19.1163187Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:19.1163875Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:19.1164220Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:19.1164445Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:19.1164711Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:19.1164922Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:19.1165117Z 
+2026-12-24T21:22:19.1165316Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:22:19.2372258Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:19.2372943Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:19.2373239Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:19.2373468Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:19.2373725Z 
+2026-12-24T21:22:19.2373951Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:22:19.3030414Z ok: [ubuntu]
+2026-12-24T21:22:19.3031131Z ok: [rocky]
+2026-12-24T21:22:19.3031377Z 
+2026-12-24T21:22:19.3031586Z TASK [admin_access : Check that no protected account is also in the list] ******
+2026-12-24T21:22:19.3768748Z ok: [ubuntu]
+2026-12-24T21:22:19.3769412Z ok: [rocky]
+2026-12-24T21:22:19.3769658Z 
+2026-12-24T21:22:19.3769939Z TASK [admin_access : Find out which account Ansible connects with] *************
+2026-12-24T21:22:20.0306601Z ok: [ubuntu]
+2026-12-24T21:22:20.0307138Z ok: [rocky]
+2026-12-24T21:22:20.0307295Z 
+2026-12-24T21:22:20.0307427Z TASK [admin_access : Refuse to remove the account Ansible is using] ************
+2026-12-24T21:22:20.0892543Z ok: [ubuntu]
+2026-12-24T21:22:20.0893311Z ok: [rocky]
+2026-12-24T21:22:20.0893567Z 
+2026-12-24T21:22:20.0893862Z TASK [admin_access : Read the local accounts] **********************************
+2026-12-24T21:22:20.7617266Z ok: [ubuntu]
+2026-12-24T21:22:20.7617724Z ok: [rocky]
+2026-12-24T21:22:20.7617871Z 
+2026-12-24T21:22:20.7618041Z TASK [admin_access : Ask sudo which accounts can become root] ******************
+2026-12-24T21:22:26.0711742Z ok: [ubuntu] => (item=frank)
+2026-12-24T21:22:26.0712386Z ok: [rocky] => (item=frank)
+2026-12-24T21:22:26.0712528Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:26.0712630Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:26.0712735Z ok: [ubuntu] => (item=grace)
+2026-12-24T21:22:26.0712829Z ok: [rocky] => (item=grace)
+2026-12-24T21:22:26.0712958Z ok: [ubuntu] => (item=sync)
+2026-12-24T21:22:26.0713060Z ok: [rocky] => (item=sync)
+2026-12-24T21:22:26.0713154Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:26.0713245Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:26.0713340Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:22:26.0713440Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:26.0713530Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:22:26.0713637Z ok: [ubuntu] => (item=ansible)
+2026-12-24T21:22:26.0713762Z ok: [rocky] => (item=shutdown)
+2026-12-24T21:22:26.0713858Z ok: [rocky] => (item=halt)
+2026-12-24T21:22:26.0713948Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:26.0714035Z ok: [rocky] => (item=ansible)
+2026-12-24T21:22:26.0714123Z 
+2026-12-24T21:22:26.0714212Z TASK [admin_access : Work out who has to lose access] **************************
+2026-12-24T21:22:26.1437036Z ok: [ubuntu]
+2026-12-24T21:22:26.1437519Z ok: [rocky]
+2026-12-24T21:22:26.1437697Z 
+2026-12-24T21:22:26.1437829Z TASK [admin_access : Show who has to lose access] ******************************
+2026-12-24T21:22:26.2007235Z ok: [ubuntu] => {
+2026-12-24T21:22:26.2007897Z     "msg": "Access to remove: bob, dave"
+2026-12-24T21:22:26.2008243Z }
+2026-12-24T21:22:26.2008475Z ok: [rocky] => {
+2026-12-24T21:22:26.2008746Z     "msg": "Access to remove: bob, dave"
+2026-12-24T21:22:26.2008966Z }
+2026-12-24T21:22:26.2009162Z 
+2026-12-24T21:22:26.2009359Z TASK [admin_access : Create the admin users] ***********************************
+2026-12-24T21:22:27.9498006Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:22:27.9498609Z changed: [rocky] => (item=alice)
+2026-12-24T21:22:27.9498759Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:27.9498891Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:27.9499009Z 
+2026-12-24T21:22:27.9499165Z TASK [admin_access : Install the SSH keys] *************************************
+2026-12-24T21:22:29.2974121Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:22:29.2974648Z changed: [rocky] => (item=alice)
+2026-12-24T21:22:29.2974858Z changed: [ubuntu] => (item=erin)
+2026-12-24T21:22:29.2974999Z changed: [rocky] => (item=erin)
+2026-12-24T21:22:29.2975126Z 
+2026-12-24T21:22:29.2975251Z TASK [admin_access : Give sudo rights] *****************************************
+2026-12-24T21:22:31.5148641Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:22:31.5149101Z changed: [rocky] => (item=alice)
+2026-12-24T21:22:31.5151486Z changed: [ubuntu] => (item=erin)
+2026-12-24T21:22:31.5151791Z changed: [rocky] => (item=erin)
+2026-12-24T21:22:31.5152254Z 
+2026-12-24T21:22:31.5152518Z TASK [admin_access : Lock the accounts] ****************************************
+2026-12-24T21:22:32.8847353Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:22:32.8849176Z changed: [rocky] => (item=bob)
+2026-12-24T21:22:32.8849493Z changed: [ubuntu] => (item=dave)
+2026-12-24T21:22:32.8849791Z changed: [rocky] => (item=dave)
+2026-12-24T21:22:32.8850002Z 
+2026-12-24T21:22:32.8850238Z TASK [admin_access : Remove their SSH keys] ************************************
+2026-12-24T21:22:34.1047460Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:22:34.1048150Z changed: [rocky] => (item=bob)
+2026-12-24T21:22:34.1048498Z changed: [ubuntu] => (item=dave)
+2026-12-24T21:22:34.1048721Z changed: [rocky] => (item=dave)
+2026-12-24T21:22:34.1048924Z 
+2026-12-24T21:22:34.1049126Z TASK [admin_access : Remove the sudo rights given by this role] ****************
+2026-12-24T21:22:35.2084584Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:35.2085322Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:35.2085632Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:35.2086017Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:35.2086264Z 
+2026-12-24T21:22:35.2086513Z PLAY RECAP *********************************************************************
+2026-12-24T21:22:35.2086828Z rocky                      : ok=20   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:35.2087227Z ubuntu                     : ok=20   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:35.2087523Z 
+2026-12-24T21:22:35.8227864Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:22:35.8228734Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:22:36.1313025Z 
+2026-12-24T21:22:36.1313737Z PLAY [Check who can log in] ****************************************************
+2026-12-24T21:22:36.1314065Z 
+2026-12-24T21:22:36.1314394Z TASK [Active admins log in and become root] ************************************
+2026-12-24T21:22:37.6020179Z ok: [rocky -> localhost] => (item=alice:alice)
+2026-12-24T21:22:37.6020872Z ok: [ubuntu -> localhost] => (item=alice:alice)
+2026-12-24T21:22:37.6021046Z ok: [rocky -> localhost] => (item=erin:erin)
+2026-12-24T21:22:37.6021263Z ok: [ubuntu -> localhost] => (item=erin:erin)
+2026-12-24T21:22:37.6021417Z 
+2026-12-24T21:22:37.6021544Z TASK [Other accounts still log in] *********************************************
+2026-12-24T21:22:38.2726562Z ok: [rocky -> localhost] => (item=breakglass:breakglass)
+2026-12-24T21:22:38.2727329Z ok: [ubuntu -> localhost] => (item=breakglass:breakglass)
+2026-12-24T21:22:38.2727652Z 
+2026-12-24T21:22:38.2727866Z TASK [Everyone else is refused] ************************************************
+2026-12-24T21:22:39.9084967Z ok: [rocky -> localhost] => (item=bob:bob)
+2026-12-24T21:22:39.9085678Z ok: [ubuntu -> localhost] => (item=bob:bob)
+2026-12-24T21:22:39.9085952Z ok: [rocky -> localhost] => (item=dave:dave)
+2026-12-24T21:22:39.9086215Z ok: [ubuntu -> localhost] => (item=dave:dave)
+2026-12-24T21:22:39.9086511Z ok: [rocky -> localhost] => (item=erin:old)
+2026-12-24T21:22:39.9087000Z ok: [ubuntu -> localhost] => (item=erin:old)
+2026-12-24T21:22:39.9087151Z 
+2026-12-24T21:22:39.9087317Z PLAY RECAP *********************************************************************
+2026-12-24T21:22:39.9087498Z rocky                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:39.9087668Z ubuntu                     : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:39.9087872Z 
+2026-12-24T21:22:39.9825006Z === Second run: nothing may change
+2026-12-24T21:22:40.5599651Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:22:40.5600567Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:22:40.9243046Z 
+2026-12-24T21:22:40.9243830Z PLAY [Manage administrator access] *********************************************
+2026-12-24T21:22:40.9244175Z 
+2026-12-24T21:22:40.9244385Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:22:42.2415992Z ok: [ubuntu]
+2026-12-24T21:22:42.2416597Z ok: [rocky]
+2026-12-24T21:22:42.2416813Z 
+2026-12-24T21:22:42.2417087Z TASK [admin_access : Validating arguments against arg spec 'main' - Manage who can log in as an administrator] ***
+2026-12-24T21:22:42.2924508Z ok: [ubuntu]
+2026-12-24T21:22:42.2924972Z ok: [rocky]
+2026-12-24T21:22:42.2925100Z 
+2026-12-24T21:22:42.2925224Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:22:42.3931652Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:42.3932333Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:42.3932586Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:42.3932804Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:42.3933026Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:42.3933240Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:42.3933442Z 
+2026-12-24T21:22:42.3933662Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:22:42.4597707Z ok: [ubuntu]
+2026-12-24T21:22:42.4598371Z ok: [rocky]
+2026-12-24T21:22:42.4598626Z 
+2026-12-24T21:22:42.4598864Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:22:42.5632810Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:42.5633383Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:42.5633684Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:42.5633860Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:42.5634026Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:42.5634274Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:42.5634435Z 
+2026-12-24T21:22:42.5634599Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:22:42.6840508Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:42.6841271Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:42.6841530Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:42.6841751Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:42.6842005Z 
+2026-12-24T21:22:42.6842230Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:22:42.7395789Z ok: [ubuntu]
+2026-12-24T21:22:42.7396403Z ok: [rocky]
+2026-12-24T21:22:42.7396683Z 
+2026-12-24T21:22:42.7396873Z TASK [admin_access : Check that no protected account is also in the list] ******
+2026-12-24T21:22:42.8044628Z ok: [ubuntu]
+2026-12-24T21:22:42.8045127Z ok: [rocky]
+2026-12-24T21:22:42.8045279Z 
+2026-12-24T21:22:42.8045399Z TASK [admin_access : Find out which account Ansible connects with] *************
+2026-12-24T21:22:43.4548729Z ok: [ubuntu]
+2026-12-24T21:22:43.4549222Z ok: [rocky]
+2026-12-24T21:22:43.4549348Z 
+2026-12-24T21:22:43.4549463Z TASK [admin_access : Refuse to remove the account Ansible is using] ************
+2026-12-24T21:22:43.5140251Z ok: [ubuntu]
+2026-12-24T21:22:43.5141018Z ok: [rocky]
+2026-12-24T21:22:43.5141284Z 
+2026-12-24T21:22:43.5141580Z TASK [admin_access : Read the local accounts] **********************************
+2026-12-24T21:22:44.2028482Z ok: [ubuntu]
+2026-12-24T21:22:44.2028976Z ok: [rocky]
+2026-12-24T21:22:44.2029183Z 
+2026-12-24T21:22:44.2029323Z TASK [admin_access : Ask sudo which accounts can become root] ******************
+2026-12-24T21:22:50.1754038Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:50.1754720Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:50.1755003Z ok: [ubuntu] => (item=ansible)
+2026-12-24T21:22:50.1755272Z ok: [rocky] => (item=halt)
+2026-12-24T21:22:50.1755661Z ok: [ubuntu] => (item=frank)
+2026-12-24T21:22:50.1755894Z ok: [rocky] => (item=ansible)
+2026-12-24T21:22:50.1756166Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:22:50.1756388Z ok: [rocky] => (item=frank)
+2026-12-24T21:22:50.1756616Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:50.1756812Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:22:50.1757017Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:50.1757279Z ok: [rocky] => (item=shutdown)
+2026-12-24T21:22:50.1757553Z ok: [ubuntu] => (item=grace)
+2026-12-24T21:22:50.1757746Z ok: [ubuntu] => (item=sync)
+2026-12-24T21:22:50.1757982Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:50.1758181Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:50.1758376Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:50.1758567Z ok: [rocky] => (item=grace)
+2026-12-24T21:22:50.1758820Z ok: [rocky] => (item=sync)
+2026-12-24T21:22:50.1759020Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:50.1759205Z 
+2026-12-24T21:22:50.1759393Z TASK [admin_access : Work out who has to lose access] **************************
+2026-12-24T21:22:50.2545640Z ok: [ubuntu]
+2026-12-24T21:22:50.2546312Z ok: [rocky]
+2026-12-24T21:22:50.2546560Z 
+2026-12-24T21:22:50.2546777Z TASK [admin_access : Show who has to lose access] ******************************
+2026-12-24T21:22:50.3191925Z ok: [ubuntu] => {
+2026-12-24T21:22:50.3193153Z     "msg": "Access to remove: bob, dave"
+2026-12-24T21:22:50.3193655Z }
+2026-12-24T21:22:50.3194220Z ok: [rocky] => {
+2026-12-24T21:22:50.3194612Z     "msg": "Access to remove: bob, dave"
+2026-12-24T21:22:50.3194990Z }
+2026-12-24T21:22:50.3195388Z 
+2026-12-24T21:22:50.3195747Z TASK [admin_access : Create the admin users] ***********************************
+2026-12-24T21:22:51.7647728Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:51.7648310Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:51.7648461Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:51.7648566Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:51.7648658Z 
+2026-12-24T21:22:51.7648792Z TASK [admin_access : Install the SSH keys] *************************************
+2026-12-24T21:22:53.0548015Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:53.0548504Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:53.0548756Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:53.0548882Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:53.0549001Z 
+2026-12-24T21:22:53.0549151Z TASK [admin_access : Give sudo rights] *****************************************
+2026-12-24T21:22:55.1283642Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:22:55.1284068Z ok: [rocky] => (item=alice)
+2026-12-24T21:22:55.1284242Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:22:55.1284350Z ok: [rocky] => (item=erin)
+2026-12-24T21:22:55.1284444Z 
+2026-12-24T21:22:55.1284537Z TASK [admin_access : Lock the accounts] ****************************************
+2026-12-24T21:22:56.3007866Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:56.3008353Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:56.3008497Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:56.3008713Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:56.3008843Z 
+2026-12-24T21:22:56.3008975Z TASK [admin_access : Remove their SSH keys] ************************************
+2026-12-24T21:22:57.3879950Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:57.3880392Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:57.3880517Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:57.3880669Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:57.3880764Z 
+2026-12-24T21:22:57.3880864Z TASK [admin_access : Remove the sudo rights given by this role] ****************
+2026-12-24T21:22:58.5024772Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:22:58.5025447Z ok: [rocky] => (item=bob)
+2026-12-24T21:22:58.5025699Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:22:58.5025918Z ok: [rocky] => (item=dave)
+2026-12-24T21:22:58.5026251Z 
+2026-12-24T21:22:58.5026452Z PLAY RECAP *********************************************************************
+2026-12-24T21:22:58.5026701Z rocky                      : ok=20   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:58.5026986Z ubuntu                     : ok=20   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:22:58.5027235Z 
+2026-12-24T21:22:59.1445437Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:22:59.1446318Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:22:59.4602855Z 
+2026-12-24T21:22:59.4603348Z PLAY [Check what happened to the accounts] *************************************
+2026-12-24T21:22:59.4603704Z 
+2026-12-24T21:22:59.4603871Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:23:00.7087474Z ok: [ubuntu]
+2026-12-24T21:23:00.7088232Z ok: [rocky]
+2026-12-24T21:23:00.7088560Z 
+2026-12-24T21:23:00.7088779Z TASK [Read the account expiry dates] *******************************************
+2026-12-24T21:23:01.3761046Z ok: [ubuntu]
+2026-12-24T21:23:01.3761498Z ok: [rocky]
+2026-12-24T21:23:01.3761634Z 
+2026-12-24T21:23:01.3761751Z TASK [Look for the home directories] *******************************************
+2026-12-24T21:23:02.6046179Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:23:02.6046673Z ok: [rocky] => (item=bob)
+2026-12-24T21:23:02.6046820Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:23:02.6046953Z ok: [rocky] => (item=dave)
+2026-12-24T21:23:02.6047099Z 
+2026-12-24T21:23:02.6047252Z TASK [Check the accounts] ******************************************************
+2026-12-24T21:23:02.6673948Z ok: [ubuntu] => {
+2026-12-24T21:23:02.6674470Z     "changed": false,
+2026-12-24T21:23:02.6674619Z     "msg": "All assertions passed"
+2026-12-24T21:23:02.6674761Z }
+2026-12-24T21:23:02.6674868Z ok: [rocky] => {
+2026-12-24T21:23:02.6674982Z     "changed": false,
+2026-12-24T21:23:02.6675133Z     "msg": "All assertions passed"
+2026-12-24T21:23:02.6675244Z }
+2026-12-24T21:23:02.6675350Z 
+2026-12-24T21:23:02.6675569Z TASK [Put a key back on a removed account] *************************************
+2026-12-24T21:23:03.4308405Z changed: [ubuntu]
+2026-12-24T21:23:03.4308915Z changed: [rocky]
+2026-12-24T21:23:03.4309075Z 
+2026-12-24T21:23:03.4309193Z PLAY [Check that the lock works on its own] ************************************
+2026-12-24T21:23:03.4309332Z 
+2026-12-24T21:23:03.4309492Z TASK [Try to log in with the key that was put back] ****************************
+2026-12-24T21:23:04.1914818Z ok: [rocky -> localhost]
+2026-12-24T21:23:04.1915514Z ok: [ubuntu -> localhost]
+2026-12-24T21:23:04.1915765Z 
+2026-12-24T21:23:04.1916022Z PLAY RECAP *********************************************************************
+2026-12-24T21:23:04.1916327Z rocky                      : ok=6    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:23:04.1916599Z ubuntu                     : ok=6    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:23:04.1916895Z 
+2026-12-24T21:23:04.2857491Z === alice leaves the list and bob comes back
+2026-12-24T21:23:04.8066828Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:23:04.8067537Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:23:05.1562107Z 
+2026-12-24T21:23:05.1562803Z PLAY [Manage administrator access] *********************************************
+2026-12-24T21:23:05.1563133Z 
+2026-12-24T21:23:05.1563400Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:23:06.4258190Z ok: [ubuntu]
+2026-12-24T21:23:06.4258691Z ok: [rocky]
+2026-12-24T21:23:06.4258854Z 
+2026-12-24T21:23:06.4259012Z TASK [admin_access : Validating arguments against arg spec 'main' - Manage who can log in as an administrator] ***
+2026-12-24T21:23:06.4729911Z ok: [ubuntu]
+2026-12-24T21:23:06.4730388Z ok: [rocky]
+2026-12-24T21:23:06.4730509Z 
+2026-12-24T21:23:06.4730615Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:23:06.5610770Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:23:06.5611191Z ok: [rocky] => (item=bob)
+2026-12-24T21:23:06.5611324Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:06.5611427Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:06.5611522Z 
+2026-12-24T21:23:06.5611615Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:23:06.6315113Z ok: [ubuntu]
+2026-12-24T21:23:06.6315848Z ok: [rocky]
+2026-12-24T21:23:06.6316162Z 
+2026-12-24T21:23:06.6316411Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:23:06.7312388Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:23:06.7313026Z ok: [rocky] => (item=bob)
+2026-12-24T21:23:06.7313273Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:06.7313523Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:06.7313786Z 
+2026-12-24T21:23:06.7313982Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:23:06.8607866Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:23:06.8608559Z ok: [rocky] => (item=bob)
+2026-12-24T21:23:06.8608810Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:06.8609034Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:06.8609288Z 
+2026-12-24T21:23:06.8609603Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:23:06.9286076Z ok: [ubuntu]
+2026-12-24T21:23:06.9286523Z ok: [rocky]
+2026-12-24T21:23:06.9286647Z 
+2026-12-24T21:23:06.9286773Z TASK [admin_access : Check that no protected account is also in the list] ******
+2026-12-24T21:23:07.0027391Z ok: [ubuntu]
+2026-12-24T21:23:07.0028198Z ok: [rocky]
+2026-12-24T21:23:07.0028474Z 
+2026-12-24T21:23:07.0028687Z TASK [admin_access : Find out which account Ansible connects with] *************
+2026-12-24T21:23:08.6798908Z ok: [ubuntu]
+2026-12-24T21:23:08.6799409Z ok: [rocky]
+2026-12-24T21:23:08.6799600Z 
+2026-12-24T21:23:08.6799716Z TASK [admin_access : Refuse to remove the account Ansible is using] ************
+2026-12-24T21:23:08.7391850Z ok: [ubuntu]
+2026-12-24T21:23:08.7392522Z ok: [rocky]
+2026-12-24T21:23:08.7392669Z 
+2026-12-24T21:23:08.7392792Z TASK [admin_access : Read the local accounts] **********************************
+2026-12-24T21:23:09.4441944Z ok: [ubuntu]
+2026-12-24T21:23:09.4442509Z ok: [rocky]
+2026-12-24T21:23:09.4442726Z 
+2026-12-24T21:23:09.4443073Z TASK [admin_access : Ask sudo which accounts can become root] ******************
+2026-12-24T21:23:15.4556988Z ok: [ubuntu] => (item=frank)
+2026-12-24T21:23:15.4557479Z ok: [rocky] => (item=frank)
+2026-12-24T21:23:15.4557614Z ok: [ubuntu] => (item=alice)
+2026-12-24T21:23:15.4557816Z ok: [rocky] => (item=alice)
+2026-12-24T21:23:15.4557930Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:15.4558094Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:15.4558252Z ok: [ubuntu] => (item=bob)
+2026-12-24T21:23:15.4558359Z ok: [rocky] => (item=bob)
+2026-12-24T21:23:15.4558462Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:23:15.4558562Z ok: [rocky] => (item=dave)
+2026-12-24T21:23:15.4558662Z ok: [ubuntu] => (item=ansible)
+2026-12-24T21:23:15.4558771Z ok: [ubuntu] => (item=grace)
+2026-12-24T21:23:15.4558873Z ok: [rocky] => (item=ansible)
+2026-12-24T21:23:15.4559001Z ok: [ubuntu] => (item=breakglass)
+2026-12-24T21:23:15.4559112Z ok: [rocky] => (item=grace)
+2026-12-24T21:23:15.4559235Z ok: [ubuntu] => (item=sync)
+2026-12-24T21:23:15.4559341Z ok: [rocky] => (item=sync)
+2026-12-24T21:23:15.4559452Z ok: [rocky] => (item=shutdown)
+2026-12-24T21:23:15.4559570Z ok: [rocky] => (item=breakglass)
+2026-12-24T21:23:15.4559702Z ok: [rocky] => (item=halt)
+2026-12-24T21:23:15.4559811Z 
+2026-12-24T21:23:15.4559914Z TASK [admin_access : Work out who has to lose access] **************************
+2026-12-24T21:23:15.5314043Z ok: [ubuntu]
+2026-12-24T21:23:15.5314569Z ok: [rocky]
+2026-12-24T21:23:15.5314701Z 
+2026-12-24T21:23:15.5314817Z TASK [admin_access : Show who has to lose access] ******************************
+2026-12-24T21:23:15.5812619Z ok: [ubuntu] => {
+2026-12-24T21:23:15.5813193Z     "msg": "Access to remove: alice, dave"
+2026-12-24T21:23:15.5813337Z }
+2026-12-24T21:23:15.5813473Z ok: [rocky] => {
+2026-12-24T21:23:15.5813576Z     "msg": "Access to remove: alice, dave"
+2026-12-24T21:23:15.5813691Z }
+2026-12-24T21:23:15.5813792Z 
+2026-12-24T21:23:15.5813882Z TASK [admin_access : Create the admin users] ***********************************
+2026-12-24T21:23:17.3245422Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:23:17.3245896Z changed: [rocky] => (item=bob)
+2026-12-24T21:23:17.3246029Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:17.3246141Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:17.3246250Z 
+2026-12-24T21:23:17.3246362Z TASK [admin_access : Install the SSH keys] *************************************
+2026-12-24T21:23:18.6794932Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:23:18.6795425Z changed: [rocky] => (item=bob)
+2026-12-24T21:23:18.6795596Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:18.6795730Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:18.6795849Z 
+2026-12-24T21:23:18.6796028Z TASK [admin_access : Give sudo rights] *****************************************
+2026-12-24T21:23:20.9881790Z changed: [ubuntu] => (item=bob)
+2026-12-24T21:23:20.9882214Z changed: [rocky] => (item=bob)
+2026-12-24T21:23:20.9882347Z ok: [ubuntu] => (item=erin)
+2026-12-24T21:23:20.9882461Z ok: [rocky] => (item=erin)
+2026-12-24T21:23:20.9882566Z 
+2026-12-24T21:23:20.9882668Z TASK [admin_access : Lock the accounts] ****************************************
+2026-12-24T21:23:22.2770543Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:23:22.2771035Z changed: [rocky] => (item=alice)
+2026-12-24T21:23:22.2771192Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:23:22.2771320Z ok: [rocky] => (item=dave)
+2026-12-24T21:23:22.2771436Z 
+2026-12-24T21:23:22.2771560Z TASK [admin_access : Remove their SSH keys] ************************************
+2026-12-24T21:23:23.3301593Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:23:23.3302100Z changed: [rocky] => (item=alice)
+2026-12-24T21:23:23.3302317Z changed: [ubuntu] => (item=dave)
+2026-12-24T21:23:23.3302440Z changed: [rocky] => (item=dave)
+2026-12-24T21:23:23.3302547Z 
+2026-12-24T21:23:23.3302662Z TASK [admin_access : Remove the sudo rights given by this role] ****************
+2026-12-24T21:23:24.4150261Z changed: [ubuntu] => (item=alice)
+2026-12-24T21:23:24.4150813Z changed: [rocky] => (item=alice)
+2026-12-24T21:23:24.4150987Z ok: [ubuntu] => (item=dave)
+2026-12-24T21:23:24.4151146Z ok: [rocky] => (item=dave)
+2026-12-24T21:23:24.4151273Z 
+2026-12-24T21:23:24.4151393Z PLAY RECAP *********************************************************************
+2026-12-24T21:23:24.4151580Z rocky                      : ok=20   changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:23:24.4151751Z ubuntu                     : ok=20   changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:23:24.4151897Z 
+2026-12-24T21:23:25.0250015Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:23:25.0250873Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:23:25.3247329Z 
+2026-12-24T21:23:25.3248070Z PLAY [Check who can log in] ****************************************************
+2026-12-24T21:23:25.3248792Z 
+2026-12-24T21:23:25.3249302Z TASK [Active admins log in and become root] ************************************
+2026-12-24T21:23:26.7376235Z ok: [rocky -> localhost] => (item=bob:bob)
+2026-12-24T21:23:26.7376782Z ok: [ubuntu -> localhost] => (item=bob:bob)
+2026-12-24T21:23:26.7376936Z ok: [rocky -> localhost] => (item=erin:erin)
+2026-12-24T21:23:26.7377063Z ok: [ubuntu -> localhost] => (item=erin:erin)
+2026-12-24T21:23:26.7377178Z 
+2026-12-24T21:23:26.7377304Z TASK [Other accounts still log in] *********************************************
+2026-12-24T21:23:27.3562314Z ok: [rocky -> localhost] => (item=breakglass:breakglass)
+2026-12-24T21:23:27.3562951Z ok: [ubuntu -> localhost] => (item=breakglass:breakglass)
+2026-12-24T21:23:27.3563116Z 
+2026-12-24T21:23:27.3563302Z TASK [Everyone else is refused] ************************************************
+2026-12-24T21:23:28.4755196Z ok: [rocky -> localhost] => (item=alice:alice)
+2026-12-24T21:23:28.4755802Z ok: [ubuntu -> localhost] => (item=alice:alice)
+2026-12-24T21:23:28.4755976Z ok: [rocky -> localhost] => (item=dave:dave)
+2026-12-24T21:23:28.4756125Z ok: [ubuntu -> localhost] => (item=dave:dave)
+2026-12-24T21:23:28.4756342Z 
+2026-12-24T21:23:28.4756525Z PLAY RECAP *********************************************************************
+2026-12-24T21:23:28.4756684Z rocky                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:23:28.4756872Z ubuntu                     : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-24T21:23:28.4757051Z 
+2026-12-24T21:23:28.5653974Z === Empty list: the playbook must refuse and keep the access as it was
+2026-12-24T21:23:29.0890792Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:23:29.0891644Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:23:29.4329174Z 
+2026-12-24T21:23:29.4329744Z PLAY [Manage administrator access] *********************************************
+2026-12-24T21:23:29.4329961Z 
+2026-12-24T21:23:29.4330095Z TASK [Gathering Facts] *********************************************************
+2026-12-24T21:23:30.6843339Z ok: [ubuntu]
+2026-12-24T21:23:30.6843795Z ok: [rocky]
+2026-12-24T21:23:30.6843918Z 
+2026-12-24T21:23:30.6844182Z TASK [admin_access : Validating arguments against arg spec 'main' - Manage who can log in as an administrator] ***
+2026-12-24T21:23:30.7211600Z ok: [ubuntu]
+2026-12-24T21:23:30.7212105Z ok: [rocky]
+2026-12-24T21:23:30.7212252Z 
+2026-12-24T21:23:30.7212490Z TASK [admin_access : Check usernames] ******************************************
+2026-12-24T21:23:30.7979607Z skipping: [ubuntu]
+2026-12-24T21:23:30.7980397Z skipping: [rocky]
+2026-12-24T21:23:30.7980674Z 
+2026-12-24T21:23:30.7980939Z TASK [admin_access : Check that each admin is listed only once] ****************
+2026-12-24T21:23:30.8579656Z ok: [ubuntu]
+2026-12-24T21:23:30.8580098Z ok: [rocky]
+2026-12-24T21:23:30.8580350Z 
+2026-12-24T21:23:30.8580472Z TASK [admin_access : Check that active is a real boolean] **********************
+2026-12-24T21:23:30.9352889Z skipping: [ubuntu]
+2026-12-24T21:23:30.9353554Z skipping: [rocky]
+2026-12-24T21:23:30.9353803Z 
+2026-12-24T21:23:30.9354013Z TASK [admin_access : Check that every active admin has only valid SSH keys] ****
+2026-12-24T21:23:31.0357309Z skipping: [rocky]
+2026-12-24T21:23:31.0357802Z skipping: [ubuntu]
+2026-12-24T21:23:31.0357977Z 
+2026-12-24T21:23:31.0358178Z TASK [admin_access : Refuse to leave the server without an admin] **************
+2026-12-24T21:23:31.0946552Z [ERROR]: Task failed: Action failed: Refusing to continue: admin_access_admins has no active admin, so nobody could log in.
+2026-12-24T21:23:31.0947213Z Origin: /work/roles/admin_access/tasks/validate.yml:54:3
+2026-12-24T21:23:31.0947489Z 
+2026-12-24T21:23:31.0947933Z 52     key_format: '^({{ key_types }}) AAAA[A-Za-z0-9+/]{60,}={0,2}( [^\r\n]*)?\Z'
+2026-12-24T21:23:31.0948191Z 53
+2026-12-24T21:23:31.0948409Z 54 - name: Refuse to leave the server without an admin
+2026-12-24T21:23:31.0948682Z      ^ column 3
+2026-12-24T21:23:31.0948883Z 
+2026-12-24T21:23:31.0949078Z fatal: [ubuntu]: FAILED! => {"assertion": "admin_access_admins | selectattr('active') | length > 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."}
+2026-12-24T21:23:31.0949425Z fatal: [rocky]: FAILED! => {"assertion": "admin_access_admins | selectattr('active') | length > 0", "changed": false, "evaluated_to": false, "msg": "Refusing to continue: admin_access_admins has no active admin, so nobody could log in."}
+2026-12-24T21:23:31.0949803Z 
+2026-12-24T21:23:31.0950101Z PLAY RECAP *********************************************************************
+2026-12-24T21:23:31.0950340Z rocky                      : ok=3    changed=0    unreachable=0    failed=1    skipped=3    rescued=0    ignored=0   
+2026-12-24T21:23:31.0950643Z ubuntu                     : ok=3    changed=0    unreachable=0    failed=1    skipped=3    rescued=0    ignored=0   
+2026-12-24T21:23:31.0950885Z 
+2026-12-24T21:23:31.7182412Z /usr/local/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+2026-12-24T21:23:31.7183246Z   from cryptography.hazmat.primitives.asymmetric.dsa import (
+2026-12-24T21:23:32.0408569Z 
+2026-12-24T21:23:32.0409351Z PLAY [Check who can log in] ****************************************************
+2026-12-24T21:23:32.0409730Z 
+2026-12-24T21:23:32.0410254Z TASK [Active admins log in and become root] ************************************
+2026-12-24T21:23:33.4350882Z ok: [rocky -> localhost] => (item=bob:bob)
+2026-12-24T21:23:33.4351481Z ok: [ubuntu -> localhost] => (item=bob:bob)
+2026-12-24T21:23:33.4351704Z ok: [rocky -> localhost] => (item=erin:erin)
+2026-12-24T21:23:33.4352305Z ok: [ubuntu -> localhost] => (item=erin:erin)
+2026-12-24T21:23:33.4352683Z 
+2026-12-24T21:23:33.4352948Z TASK [Other accounts still log in] *********************************************
+2026-12-24T21:23:33.5236166Z skipping: [ubuntu]
+2026-12-24T21:23:33.5237232Z skipping: [rocky]
+2026-12-24T21:23:33.5238218Z 
+2026-12-24T21:23:33.5238778Z TASK [Everyone else is refused] ************************************************
+2026-12-24T21:23:33.6096767Z skipping: [rocky]
+2026-12-24T21:23:33.6097193Z skipping: [ubuntu]
+2026-12-24T21:23:33.6097309Z 
+2026-12-24T21:23:33.6097542Z PLAY RECAP *********************************************************************
+2026-12-24T21:23:33.6097681Z rocky                      : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-24T21:23:33.6097810Z ubuntu                     : ok=1    changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-24T21:23:33.6097984Z 
+2026-12-24T21:23:33.7110779Z ALL TESTS PASSED
