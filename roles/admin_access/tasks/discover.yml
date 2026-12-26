@@ -33,8 +33,13 @@
   become: true
   changed_when: false
   check_mode: false
-  # 0 = allowed, 1 = not allowed.
-  failed_when: admin_access_sudo.rc not in [0, 1]
+  # A denied command and a sudo error can both return 1.
+  # Stop on unexpected diagnostics before changing any account.
+  failed_when: >
+    admin_access_sudo.rc not in [0, 1] or
+    (admin_access_sudo.stderr | trim | length > 0) or
+    (admin_access_sudo.rc == 1 and
+     admin_access_sudo.stdout | trim | length > 0)
   register: admin_access_sudo
   loop: "{{ login_accounts | difference(['root']) }}"
   vars:

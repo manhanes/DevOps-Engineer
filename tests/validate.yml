@@ -19,6 +19,13 @@
         - case: active admin without keys
           admins: [{name: alice, active: true}]
           message: needs at least one key
+        - case: malformed SSH key with valid text format
+          admins:
+            - name: alice
+              active: true
+              ssh_keys:
+                - "ssh-ed25519 {{ 'A' * 68 }} test"
+          message: all keys must be valid
         - case: one good key and one broken key
           admins: [{name: alice, active: true, ssh_keys: ["{{ good_key }}", ssh-ed25519 oops]}]
           message: all keys must be valid

@@ -42,5 +42,7 @@
       delegate_to: localhost
       changed_when: false
       register: dave_login
-      # 255 is ssh's own exit code, used when the connection is refused.
-      failed_when: dave_login.rc != 255
+      # Confirm that account expiration blocks SSH even with a valid key.
+      failed_when: >
+        dave_login.rc != 255 or
+        'Your account has expired' not in dave_login.stderr

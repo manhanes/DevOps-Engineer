@@ -30,7 +30,7 @@ for name in controller "${targets[@]}"; do
 done
 
 # The keys are created for this run only, so no private key is ever committed.
-for key in id_ed25519 alice bob breakglass dave erin old; do
+for key in id_ed25519 alice alice_secondary bob breakglass dave erin old; do
   docker exec "$run-controller" ssh-keygen -q -t ed25519 -N '' -f "/home/runner/.ssh/$key"
 done
 for name in "${targets[@]}"; do
@@ -54,10 +54,12 @@ play tests/verify.yml -e '{"logins": ["bob:bob", "dave:dave", "breakglass:breakg
 echo "=== Check mode on servers without the new admin"
 play playbook.yml -e @tests/admins.yml --check
 play tests/after_check.yml
+echo "=== Check mode must preserve existing SSH access"
+play tests/verify.yml -e '{"logins": ["bob:bob", "dave:dave", "breakglass:breakglass", "erin:old"]}'
 
 echo "=== First run"
 play playbook.yml -e @tests/admins.yml
-play tests/verify.yml -e '{"admins": ["alice:alice", "erin:erin"], "logins": ["breakglass:breakglass"],
+play tests/verify.yml -e '{"admins": ["alice:alice", "alice:alice_secondary", "erin:erin"], "logins": ["breakglass:breakglass"],
   "refused": ["bob:bob", "dave:dave", "erin:old"]}'
 
 echo "=== Second run: nothing may change"
@@ -68,6 +70,11 @@ if grep -qE 'changed=[1-9]' "$second"; then
   exit 1
 fi
 play tests/after_apply.yml
+echo "=== Remove Alice's secondary key and keep her primary key"
+play playbook.yml -e @tests/admins_one_key.yml
+play tests/verify.yml -e '{"admins": ["alice:alice", "erin:erin"],
+  "logins": ["breakglass:breakglass"],
+  "refused": ["alice:alice_secondary", "bob:bob", "dave:dave", "erin:old"]}'
 
 echo "=== alice leaves the list and bob comes back"
 play playbook.yml -e @tests/admins_changed.yml

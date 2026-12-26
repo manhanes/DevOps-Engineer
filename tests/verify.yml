@@ -27,5 +27,7 @@
       delegate_to: localhost
       changed_when: false
       register: refused_login
-      failed_when: "'Permission denied' not in refused_login.stderr"
+      failed_when: >
+        refused_login.rc != 255 or
+        'Permission denied' not in refused_login.stderr
       loop: "{{ refused | default([]) }}"

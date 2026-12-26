@@ -4,7 +4,9 @@ admin_access_protected_users: [breakglass]
 admin_access_admins:
   - name: alice
     active: true
-    ssh_keys: ["{{ lookup('ansible.builtin.file', '/home/runner/.ssh/alice.pub') }}"]
+    ssh_keys:
+      - "{{ lookup('ansible.builtin.file', '/home/runner/.ssh/alice.pub') }}"
+      - "{{ lookup('ansible.builtin.file', '/home/runner/.ssh/alice_secondary.pub') }}"
   - name: erin
     active: true
     ssh_keys: ["{{ lookup('ansible.builtin.file', '/home/runner/.ssh/erin.pub') }}"]

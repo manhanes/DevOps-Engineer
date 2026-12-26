@@ -50,7 +50,33 @@
     # it cannot tell whether the person still holds the private key.
     key_types: ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com
     key_format: '^({{ key_types }}) AAAA[A-Za-z0-9+/]{60,}={0,2}( [^\r\n]*)?\Z'
+- name: Parse each active admin SSH key with OpenSSH
+  ansible.builtin.command:
+    argv:
+      - ssh-keygen
+      - -l
+      - -f
+      - "-"
+    stdin: "{{ item.1 }}"
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  check_mode: false
+  failed_when: false
+  register: admin_access_key_checks
+  loop: "{{ admin_access_admins | selectattr('active') | list | subelements('ssh_keys') }}"
+  loop_control:
+    label: "{{ item.0.name }}"
 
+- name: Refuse SSH keys that OpenSSH cannot parse
+  ansible.builtin.assert:
+    that:
+      - item.rc | default(-1) == 0
+    fail_msg: "Refusing to continue: active admin '{{ item.item.0.name }}' could not have its SSH key verified; all keys must be valid."
+    quiet: true
+  loop: "{{ admin_access_key_checks.results }}"
+  loop_control:
+    label: "{{ item.item.0.name }}"
 - name: Refuse to leave the server without an admin
   ansible.builtin.assert:
     # Active admins were already checked above, so each one has a valid key.
