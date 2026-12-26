@@ -46,11 +46,11 @@ See `tests/RESULTS.md` and `tests/ci-run.log` for the CI evidence.
 
 ## AI assistance and next steps
 
-Claude drafted the role, tests and initial notes. I rejected a desktop test
-setup and a proposal that bypassed my quality gate. ChatGPT reviewed logs,
-wrote fixes and tests, and revised these notes. I tested the changes
-in CI and corrected a test after both hosts reported account expiration
-instead of a generic SSH denial.
+I used AI as a supporting tool during the development process for
+solution design, code generation, testing, troubleshooting, and
+documentation. I reviewed the proposed approaches, made the technical
+decisions, and validated the implementation through my CI pipeline
+using real execution results from Ubuntu and Rocky Linux.
 
 My first priority would be to verify a replacement admin session before
 revocation. Next I would test on full VMs and add the optional SSH hardening
